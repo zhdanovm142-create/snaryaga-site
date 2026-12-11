@@ -12,6 +12,10 @@ node_modules
 
 # testing
 /coverage
+/reports/
+/tools/site-audit/playwright-report/
+/tools/site-audit/test-results/
+__pycache__/
 
 # next.js
 /.next/

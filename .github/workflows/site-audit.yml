@@ -1,0 +1,129 @@
+name: Site and SEO audit
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: site-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  http-seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test audit engine
+        run: python3 -m unittest discover -s scripts -p 'test_audit_site.py' -v
+      - name: Audit tracked snapshot and live HTTP/SEO
+        run: node scripts/audit.mjs --live --static-dir static-build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: http-seo-report
+          path: reports/site-audit/
+          if-no-files-found: error
+  source-types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.4'
+      - run: bun install --frozen-lockfile
+      - name: TypeScript cannot be bypassed by Next ignoreBuildErrors
+        run: bunx tsc --noEmit
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.4'
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: current-static-export
+          path: out/
+          include-hidden-files: true
+          if-no-files-found: error
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AUDIT_STATIC_DIR: out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: current-static-export
+          path: out/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix tools/site-audit --ignore-scripts
+      - working-directory: tools/site-audit
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Audit rebuilt HTML and run browser suite
+        run: node scripts/audit.mjs --static-dir out --ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-audit-report
+          path: reports/site-audit/
+          if-no-files-found: error
+  performance:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      AUDIT_STATIC_DIR: out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: current-static-export
+          path: out/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix tools/site-audit --ignore-scripts
+      - working-directory: tools/site-audit
+        run: npx playwright install --with-deps chromium
+      - name: Three Lighthouse measurements per page and device
+        run: node scripts/audit.mjs --static-dir out --lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-audit-report
+          path: reports/site-audit/
+          if-no-files-found: error
+  summary:
+    if: always()
+    needs: [http-seo, source-types, build, browser, performance]
+    runs-on: ubuntu-latest
+    env:
+      RESULTS: ${{ toJSON(needs) }}
+    steps:
+      - name: Preserve failed and skipped statuses in job summary
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results=json.loads(os.environ['RESULTS'])
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('# Site audit\n\n| Job | Status |\n|---|---|\n')
+              for name,job in results.items():
+                  f.write(f"| {name} | {job['result']} |\n")
+              f.write('\nSkipped and failed jobs are not a passed audit. Download reports from this run. No production deployment is performed.\n')
+          raise SystemExit(1 if any(j['result']!='success' for j in results.values()) else 0)
+          PY
