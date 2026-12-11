@@ -9,7 +9,11 @@
     "optimize:videos": "bun scripts/optimize-videos.mjs",
     "build": "bun run optimize:images && bun run optimize:videos && next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "audit": "node scripts/audit.mjs",
+    "audit:live": "node scripts/audit.mjs --live",
+    "audit:full": "node scripts/audit.mjs --live --ui --lighthouse",
+    "audit:engine-test": "python3 -m unittest discover -s scripts -p 'test_audit_site.py' -v"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.11",
