@@ -10,11 +10,12 @@ const open = async (page,name=pack) => {
   await expect(dialog(page,name)).toBeVisible();
 };
 const inViewport = async (locator,page) => {
-  const box=await locator.boundingBox(); const size=page.viewportSize();
-  expect(box,'Element has a bounding box').not.toBeNull();
-  expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.y).toBeGreaterThanOrEqual(-1);
-  expect(box.x+box.width).toBeLessThanOrEqual(size.width+1);
-  expect(box.y+box.height).toBeLessThanOrEqual(size.height+1);
+  // isVisible does not wait for a drawer's transform animation to finish.
+  // Retry geometry, without clicking or scrolling the control into view.
+  await expect.poll(async()=>{
+    const box=await locator.boundingBox(); const size=page.viewportSize();
+    return !!box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=size.width+1&&box.y+box.height<=size.height+1;
+  },{message:'Control stays inside the viewport after animation settles'}).toBe(true);
 };
 
 test.beforeEach(async ({page})=>{
