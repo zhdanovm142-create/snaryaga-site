@@ -24,7 +24,7 @@ export default function Hero() {
   // браузер свободен от первичной отрисовки/гидрации, начинаем грузить видео.
   useEffect(() => {
     const start = () => setVideoMounted(true);
-    if ("requestIdleCallback" in window) {
+    if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(start, { timeout: 2500 });
       return () => window.cancelIdleCallback(id);
     }

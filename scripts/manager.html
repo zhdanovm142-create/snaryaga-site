@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; form-action 'none'"
+  />
+  <title>Снаряга36 · Редактор каталога</title>
+  <style>
+    @font-face {
+      font-family: Oswald;
+      src: url(data:font/woff2;base64,FONT_RU);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      color-scheme: dark;
+      background: #10120f;
+      color: #f2f3eb;
+      font: 15px/1.55 system-ui;
+      margin: 0;
+    }
+    header,
+    main {
+      width: min(1300px, 94%);
+      margin: auto;
+    }
+    header,
+    .line,
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid #373e32;
+    }
+    h1,
+    h2,
+    h3 {
+      font:
+        600 31px/1.14 Oswald,
+        sans-serif;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    h1 {
+      font-size: 25px;
+    }
+    h2 {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+    h3 {
+      margin: 10px 0;
+    }
+    b,
+    small,
+    output {
+      color: #c1df79;
+    }
+    button,
+    .open,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      padding: 11px 13px;
+      border: 1px solid #495041;
+      border-radius: 5px;
+      background: #141612;
+      color: #fff;
+      cursor: pointer;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 280px;
+      gap: 32px;
+      padding: 32px 0;
+    }
+    aside {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+    }
+    button:hover,
+    .open:hover {
+      border-color: #d2ed8a;
+    }
+    .primary {
+      background: #c1df79;
+      color: #10120f;
+      font-weight: 650;
+    }
+    #list {
+      display: grid;
+      gap: 3px;
+      max-height: 69vh;
+      overflow: auto;
+      margin-top: 12px;
+    }
+    #list button {
+      font-size: 14px;
+      text-align: left;
+      background: none;
+      border-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+    }
+    #list button[aria-pressed="true"] {
+      background: #273021;
+      border-color: #596c3d;
+    }
+    #list button:hover {
+      background: #21261f;
+    }
+    #list img {
+      width: 35px;
+      height: 45px;
+      object-fit: contain;
+    }
+    p,
+    label {
+      color: #c0c6b9;
+    }
+    form {
+      display: grid;
+      gap: 15px;
+    }
+    input,
+    textarea,
+    select {
+      width: 100%;
+      display: block;
+      background: #191c16;
+      cursor: auto;
+      margin-top: 4px;
+      min-width: 0;
+    }
+    input[readonly] {
+      color: #9ca58f;
+    }
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: 2px solid #b9de71;
+    }
+    textarea {
+      resize: vertical;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      border-radius: 8px;
+      overflow: hidden;
+      background: #1e221b;
+    }
+    .card div {
+      padding: 16px;
+    }
+    .card img {
+      width: 100%;
+      object-fit: contain;
+      height: 310px;
+      background: #272c23;
+      display: block;
+    }
+    .card h3 {
+      font-size: 26px;
+      overflow-wrap: anywhere;
+    }
+    #photos > div {
+      display: grid;
+      grid-template-columns: 50px 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+      margin: 8px 0;
+    }
+    #photos img {
+      height: 64px;
+      width: 48px;
+      object-fit: contain;
+    }
+    #photos button {
+      padding: 8px;
+    }
+    #status {
+      display: block;
+      margin-top: 16px;
+      overflow-wrap: anywhere;
+    }
+    #error {
+      color: #ffaf97;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 1000px) {
+      main {
+        grid-template-columns: 190px 1fr;
+      }
+      aside:last-child {
+        grid-column: 2;
+        position: static;
+      }
+      .card {
+        max-width: 320px;
+      }
+    }
+    @media (max-width: 650px) {
+      main {
+        display: block;
+      }
+      aside {
+        position: static;
+        margin-block: 14px;
+      }
+      #list {
+        display: flex;
+        max-width: 94vw;
+        overflow: auto;
+      }
+      #list button {
+        min-width: 160px;
+      }
+      header {
+        gap: 20px;
+      }
+      .pair {
+        grid-template-columns: 1fr;
+      }
+      .actions,
+      .actions button {
+        font-size: 14px;
+      }
+      #photos button {
+        font-size: 12px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Снаряга<b>36</b>　 /　 Каталог</h1>
+    <div class="actions">
+      <label class="open"
+        >Открыть пакет<input
+          id="open"
+          type="file"
+          accept=".json"
+          hidden /></label
+      ><button class="primary" id="export">Скачать изменения ↓</button>
+    </div>
+  </header>
+  <main>
+    <aside>
+      <div class="line">
+        <b id="total"></b><button id="new">＋ Товар</button>
+      </div>
+      <input
+        type="search"
+        id="query"
+        placeholder="Поиск по названию"
+        aria-label="Поиск по названию"
+      />
+      <div id="list"></div>
+    </aside>
+    <form id="editor">
+      <div>
+        <small id="position"></small>
+        <h2>Карточка товара</h2>
+        <p>
+          Заполните поля и скачайте изменения. Для публикации передайте файл
+          разработчику. Редактор работает на этом устройстве.
+        </p>
+        <div role="alert" id="error"></div>
+      </div>
+      <label>Название<input id="name" required maxlength="92" /></label>
+      <div class="pair">
+        <label>Раздел<select id="group"></select></label
+        ><label
+          >Подпись над названием<input
+            id="summary"
+            placeholder="Например, 1,6 кг"
+            maxlength="38"
+        /></label>
+      </div>
+      <label
+        >Описание<textarea
+          id="description"
+          required
+          rows="3"
+          maxlength="800"
+        ></textarea>
+      </label>
+      <div class="pair">
+        <label
+          >Размеры через запятую<input
+            id="sizes"
+            placeholder="S, M, L, XL" /></label
+        ><label
+          >Срок изготовления<input
+            id="leadTime"
+            placeholder="Например, 5–7 дней"
+        /></label>
+      </div>
+      <label
+        >Характеристики, каждая с новой строки<textarea
+          id="specs"
+          rows="5"
+          required
+          placeholder="Материал = Флис&#10;Вес = 450 г"
+        ></textarea>
+      </label>
+      <small
+        >Для сравнения используйте названия «Вес», «Материал», «Состав». Цену
+        партии менеджер согласует отдельно.</small
+      >
+      <div>
+        <div class="line">
+          <h3>Фотографии</h3>
+          <label class="open"
+            >＋ Добавить<input
+              hidden
+              type="file"
+              id="photo"
+              multiple
+              accept="image/jpeg,image/webp,image/png"
+          /></label>
+        </div>
+        <p>
+          Первое фото попадёт в каталог. Стрелка перемещает снимок выше. У
+          каждого фото должно быть описание.
+        </p>
+        <div id="photos"></div>
+      </div>
+      <label
+        >Пояснение к галерее<input id="imageCaption" maxlength="180"
+      /></label>
+      <label
+        >Адрес в каталоге<input
+          id="id"
+          required
+          pattern="[a-z0-9]+(\-[a-z0-9]+)*"
+          maxlength="80"
+      /></label>
+      <small
+        >Адрес существующей карточки защищён от изменения. Для новой можно
+        указать латинские буквы, цифры и дефис.</small
+      >
+      <div class="line">
+        <button type="button" id="discard">Сбросить карточку</button
+        ><button type="submit" class="primary">Скачать изменения ↓</button>
+      </div>
+    </form>
+    <aside>
+      <p>Предпросмотр карточки</p>
+      <div class="card">
+        <img id="main" alt="Главная фотография" />
+        <div>
+          <small id="info"></small>
+          <h3 id="title"></h3>
+          По запросу　↗
+        </div>
+      </div>
+      <output id="status"></output>
+      <p>
+        Изменения остаются в этой вкладке до закрытия. Скачанный пакет можно
+        снова открыть здесь.
+      </p>
+    </aside>
+  </main>
+  <script id="source" type="application/json">
+    /*CATALOG*/
+  </script>
+  <script>
+    const base = JSON.parse(document.getElementById("source").textContent);
+    const $ = (id) => document.getElementById(id);
+    const keys = [
+      "id",
+      "name",
+      "group",
+      "summary",
+      "description",
+      "sizes",
+      "leadTime",
+      "imageCaption",
+      "specs",
+    ];
+    let records = structuredClone(base.products),
+      images = {},
+      index = 0,
+      dirty = false,
+      gallery = [],
+      auto = false,
+      busy = false;
+    const categories = {
+      Костюмы: "IR Suit",
+      Комплекты: "Full Kit",
+      Аксессуары: "Accessory",
+      Рюкзаки: "Patrol Pack",
+    };
+    for (const group of new Set([
+      ...Object.keys(categories),
+      ...records.map((r) => r.group),
+    ]))
+      $("group").add(new Option(group, group));
+    const src = (k) => images[k] || base.preview[k] || "";
+    const text = (id, s) => ($(id).textContent = s);
+    const slug = (name) =>
+      [...name.toLowerCase()]
+        .map((c) => {
+          const i = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя".indexOf(c);
+          return i < 0
+            ? c
+            : "a b v g d e e zh z i y k l m n o p r s t u f h ts ch sh sch _ y _ e yu ya".split(
+                " ",
+              )[i];
+        })
+        .join("")
+        .replace(/[^a-z0-9]+/g, "-")
+        .slice(0, 80)
+        .replace(/^-|-$/g, "");
+    function list() {
+      $("list").replaceChildren();
+      text("total", records.length + " поз.");
+      records.forEach((r, i) => {
+        if (!r.name.toLowerCase().includes($("query").value.toLowerCase()))
+          return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-pressed", i === index);
+        const img = document.createElement("img");
+        img.alt = "";
+        if (src(r.images.main)) img.src = src(r.images.main);
+        button.append(img, r.name || "Новая карточка");
+        button.onclick = () => select(i);
+        $("list").append(button);
+      });
+    }
+    function preview() {
+      const p = records[index];
+      text("title", p.name.replace(/^Костюм /, "") || "Новый товар");
+      text("info", [p.group, p.summary].filter(Boolean).join(" / "));
+      if (src(p.images.main)) $("main").src = src(p.images.main);
+      else $("main").removeAttribute("src");
+    }
+    function update() {
+      const p = records[index];
+      for (const k of keys) {
+        const v = $(k).value;
+        if (k === "specs")
+          p.specs = v
+            .split("\n")
+            .filter((l) => l.trim())
+            .map((line) => {
+              const [label, ...tail] = line.split("=");
+              return { label: label.trim(), value: tail.join("=").trim() };
+            });
+        else if (k === "sizes")
+          p.sizes = v
+            .split(",")
+            .map((x) => x.trim())
+            .filter(Boolean);
+        else if (k === "group") {
+          if (p.group !== v) p.category = categories[v] || "Accessory";
+          p.group = v;
+        } else p[k] = v.trim();
+      }
+      const a = gallery[0] || { src: "", alt: "" },
+        b = gallery[1] || a;
+      p.images = { main: a.src, hover: b.src };
+      p.alt = { main: a.alt, hover: b.alt };
+      p.gallery = gallery.slice(2);
+      dirty = true;
+      text("status", "Есть несохранённые изменения");
+      text("error", "");
+      preview();
+      list();
+    }
+    function showPhotos() {
+      $("photos").replaceChildren();
+      gallery.forEach((f, j) => {
+        const line = document.createElement("div"),
+          pic = document.createElement("img"),
+          alt = document.createElement("input");
+        pic.src = src(f.src);
+        pic.alt = "";
+        alt.value = f.alt;
+        alt.required = true;
+        alt.placeholder = "Что на фото";
+        alt.setAttribute("aria-label", "Подпись " + (j + 1));
+        alt.oninput = () => {
+          f.alt = alt.value.trim();
+          update();
+        };
+        line.append(pic, alt);
+        for (const [label, action] of [
+          [
+            "↑",
+            () => {
+              if (j) gallery.splice(j - 1, 0, gallery.splice(j, 1)[0]);
+            },
+          ],
+          ["Убрать", () => gallery.splice(j, 1)],
+        ]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.disabled = label === "↑" && !j;
+          button.onclick = () => {
+            action();
+            update();
+            showPhotos();
+          };
+          line.append(button);
+        }
+        $("photos").append(line);
+      });
+    }
+    function select(i) {
+      index = i;
+      auto = i >= base.products.length && !records[i].id;
+      const p = records[i];
+      text("position", "ТОВАР " + (i + 1) + " / " + records.length);
+      text("error", "");
+      $("id").readOnly = i < base.products.length;
+      for (const k of keys)
+        $(k).value =
+          k === "sizes"
+            ? (p.sizes || []).join(", ")
+            : k === "specs"
+              ? p.specs.map((x) => x.label + " = " + x.value).join("\n")
+              : p[k] || "";
+      gallery = ["main", "hover"]
+        .filter((k, j) => p.images[k] && (!j || p.images[k] !== p.images.main))
+        .map((k) => ({ src: p.images[k], alt: p.alt[k] }))
+        .concat(p.gallery || []);
+      list();
+      showPhotos();
+      preview();
+    }
+    $("query").oninput = list;
+    for (const k of keys)
+      $(k).oninput = () => {
+        if (k === "id") auto = false;
+        if (auto && k === "name") $("id").value = slug($("name").value);
+        update();
+      };
+    $("new").onclick = () => {
+      if (busy) return;
+      $("query").value = "";
+      records.push({
+        id: "",
+        name: "",
+        description: "",
+        category: "Accessory",
+        group: "Аксессуары",
+        price: "По запросу",
+        images: {},
+        alt: {},
+        specs: [],
+      });
+      select(records.length - 1);
+      dirty = true;
+      $("name").focus();
+    };
+    $("discard").onclick = () => {
+      if (!confirm("Отменить правки текущей карточки?")) return;
+      if (base.products[index])
+        records[index] = structuredClone(base.products[index]);
+      else records.splice(index, 1);
+      select(Math.min(index, records.length - 1));
+      dirty = true;
+    };
+    function warn(message) {
+      text("error", message);
+      text("status", message);
+      $("error").scrollIntoView({ block: "center" });
+    }
+    $("photo").onchange = async (e) => {
+      const files = [...e.target.files];
+      e.target.value = "";
+      busy = true;
+      const current = records[index];
+      try {
+        for (const file of files) {
+          if (
+            !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+            file.size > 12 * 1024 * 1024
+          )
+            throw Error("Выберите JPEG, PNG или WebP до 12 МБ.");
+          const data = await new Promise((ok, no) => {
+            const reader = new FileReader();
+            reader.onload = () => ok(reader.result);
+            reader.onerror = no;
+            reader.readAsDataURL(file);
+          });
+          const test = new Image();
+          test.src = data;
+          await test.decode();
+          if (current !== records[index])
+            throw Error("Карточка сменилась. Добавьте фото повторно.");
+          const path =
+            "/products-opt/editor-" +
+            crypto.randomUUID().replaceAll("-", "") +
+            ".webp";
+          images[path] = data;
+          gallery.push({ src: path, alt: "" });
+          update();
+          showPhotos();
+        }
+      } catch (err) {
+        warn(err.message || "Не удалось прочитать фото");
+      } finally {
+        busy = false;
+      }
+    };
+    function save() {
+      if (busy) return warn("Дождитесь загрузки фото.");
+      const ids = new Set(),
+        names = new Set(),
+        used = {};
+      for (const [i, p] of records.entries()) {
+        function fail(msg) {
+          select(i);
+          warn("Карточка " + (i + 1) + ". " + msg);
+        }
+        if (!p.name || !p.description)
+          return fail("Заполните название и описание.");
+        if (
+          names.has(p.name) ||
+          ids.has(p.id) ||
+          !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.id)
+        )
+          return fail("Проверьте уникальность названия и адрес.");
+        if (
+          !p.specs.length ||
+          p.specs.some((x) => !x.label || !x.value) ||
+          new Set(p.specs.map((x) => x.label)).size !== p.specs.length
+        )
+          return fail(
+            "Проверьте характеристики. Нужны разные названия и значения через знак =.",
+          );
+        if (p.sizes && new Set(p.sizes).size !== p.sizes.length)
+          return fail("Уберите повторяющиеся размеры.");
+        names.add(p.name);
+        ids.add(p.id);
+        for (const shot of [
+          { src: p.images.main, alt: p.alt.main },
+          { src: p.images.hover, alt: p.alt.hover },
+          ...(p.gallery || []),
+        ]) {
+          if (!src(shot.src) || !shot.alt?.trim())
+            return fail("Добавьте фото и описание.");
+          if (images[shot.src]) used[shot.src] = images[shot.src];
+        }
+      }
+      const file = new Blob(
+        [
+          JSON.stringify({
+            format: "sn36-1",
+            revision: base.revision,
+            products: records,
+            images: used,
+          }),
+        ],
+        { type: "application/json" },
+      );
+      if (file.size > 90 * 1024 * 1024)
+        return warn("Пакет больше 90 МБ. Уменьшите фотографии.");
+      const link = document.createElement("a");
+      link.download = "SN36_changes.json";
+      link.href = URL.createObjectURL(file);
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      dirty = false;
+      text("error", "");
+      text("status", "Пакет подготовлен. Проверьте загрузки браузера.");
+    }
+    $("editor").onsubmit = (e) => {
+      e.preventDefault();
+      save();
+    };
+    $("export").onclick = save;
+    $("open").onchange = async (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (
+        !f ||
+        (dirty && !confirm("Заменить правки в этой вкладке данными из пакета?"))
+      )
+        return;
+      try {
+        const obj = JSON.parse(await f.text());
+        if (
+          obj.format !== "sn36-1" ||
+          obj.revision !== base.revision ||
+          base.products.some((p, i) => obj.products[i]?.id !== p.id) ||
+          !obj.products.every(
+            (p) => p.name && p.images && p.alt && Array.isArray(p.specs),
+          ) ||
+          !Object.values(obj.images).every((v) =>
+            /^data:image\/(jpeg|png|webp);base64,/.test(v),
+          )
+        )
+          throw Error();
+        records = obj.products;
+        images = obj.images;
+        dirty = false;
+        $("query").value = "";
+        select(0);
+        text("status", "Пакет открыт.");
+      } catch {
+        warn("Файл повреждён или создан для другой версии каталога.");
+      }
+    };
+    window.onbeforeunload = (e) => {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    select(0);
+  </script>
+</html>
