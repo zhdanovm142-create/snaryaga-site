@@ -1,149 +1,208 @@
-/**
- * Комплексная верификация статического билда (out/).
- *
- * Проверяет три уровня:
- *  A. SEO-набор: title/description/canonical/OG/Twitter/JSON-LD/verifications/
- *     robots.txt + Sitemap/sitemap.xml/favicon/noindex/H1/объём пререндера.
- *  B. Целостность ассетов: каждый URL, на который ссылается index.html
- *     (src/href/poster/og:image), обязан существовать на диске — ловит 404
- *     типа «leggings-1.jpg» из прошлого.
- *  C. Замеры: размеры по типам, gzip-оценка текстовых ассетов,
- *     маркеры perf-оптимизаций (preload="none", отсутствие hero.mp4 в HTML,
- *     пути /products-opt/).
- *
- * Запуск:  node scripts/verify-static.mjs  [каталог, по умолчанию out]
- * Выход:   PASS/FAIL по каждой проверке, код возврата 1 при любом FAIL.
- */
-
-import { readFileSync, existsSync, statSync, readdirSync } from "fs";
-import { join, dirname } from "path";
-import { gzipSync } from "zlib";
-
-const ROOT = join(process.cwd(), process.argv[2] || "out");
-const html = readFileSync(join(ROOT, "index.html"), "utf8");
-
-let pass = 0;
-let fail = 0;
-const check = (name, ok, detail = "") => {
-  ok ? pass++ : fail++;
-  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
-};
-
-/* ---------- A. SEO ---------- */
-check("A1 title", /<title>[^<]{20,}<\/title>/.test(html));
-check("A2 description", /<meta name="description" content="[^"]{50,}"/.test(html));
-check("A3 canonical", /<link rel="canonical" href="https:\/\/xn--36-6kcao2dwaf3k\.xn--p1ai\/"/.test(html));
-check("A4 og:title+og:url", html.includes('property="og:title"') && html.includes('property="og:url"'));
-check("A5 og:image растровый", /property="og:image" content="[^"]*ir-after\.png"/.test(html));
-check("A6 twitter:card", html.includes('name="twitter:card" content="summary_large_image"'));
-check("A7 JSON-LD Organization", html.includes('"@type":"Organization"'));
-check("A8 JSON-LD Product", html.includes('"@type":"Product"'));
-check("A9 JSON-LD FAQPage", html.includes('"@type":"FAQPage"'));
-check("A10 google-site-verification", html.includes("S247pV9rj4NrXLqqU0EscFlY73aGiRyO-bfPHkcgorM"));
-check("A11 yandex-verification", html.includes('name="yandex-verification" content="40b673b993338f11"'));
-check("A12 нет noindex", !html.includes("noindex"));
-check("A13 H1 пререндерен", /<h1[^>]*>\s*Невидимость(<br\/?>)?\s*<span[^>]*>в ИК-спектре<\/span>/i.test(html));
-check("A14 объём пререндера > 15к симв.", html.replace(/<[^>]+>/g, "").length > 15000, `${html.replace(/<[^>]+>/g, "").length} символов`);
-
-const robots = readFileSync(join(ROOT, "robots.txt"), "utf8");
-check("A15 robots.txt + Sitemap", robots.includes("Sitemap: https://xn--36-6kcao2dwaf3k.xn--p1ai/sitemap.xml"));
-
-const sitemapPath = join(ROOT, "sitemap.xml");
-if (existsSync(sitemapPath)) {
-  const sm = readFileSync(sitemapPath, "utf8");
-  check("A16 sitemap.xml валиден", sm.includes("<urlset") && sm.includes("<loc>https://xn--36-6kcao2dwaf3k.xn--p1ai/</loc>") && /<lastmod>\d{4}-\d{2}-\d{2}/.test(sm));
-} else check("A16 sitemap.xml существует", false);
-
-check("A17 yandex verify-файл", existsSync(join(ROOT, "yandex_40b673b993338f11.html")));
-check("A18 favicon.ico в корне", existsSync(join(ROOT, "favicon.ico")));
-check("A19 favicon.svg в корне", existsSync(join(ROOT, "favicon.svg")));
-
-/* A20–A24: отдельная страница контактов /contact/ */
-const contactPath = join(ROOT, "contact", "index.html");
-if (existsSync(contactPath)) {
-  const contact = readFileSync(contactPath, "utf8");
-  check("A20 contact: canonical /contact/", contact.includes('<link rel="canonical" href="https://xn--36-6kcao2dwaf3k.xn--p1ai/contact/"'));
-  check("A21 contact: title/description с брендом", /Контакты СНАРЯГА36 \(Снаряга 36\)/.test(contact) && /Снаряга 36/.test(contact));
-  check("A22 contact: JSON-LD ContactPage", contact.includes('"@type":"ContactPage"') && contact.includes('"@type":"BreadcrumbList"'));
-  check("A23 contact: каналы (tel/tg/vk/wa/mail)", ["tel:+79515596622", "https://t.me/snaryaga36", "https://vk.ru/club240233552", "https://wa.me/79515596622", "mailto:info@снаряга36.рф"].every((u) => contact.includes(u)));
-  check("A24 contact: FAQPage schema НЕ утекла на /contact/", !contact.includes('"@type":"FAQPage"'));
-  check("A25 главная: ссылка на /contact/ в футере", html.includes('href="/contact/"'));
-} else {
-  check("A20 contact/index.html существует", false);
+// Inspect the exported documents, not their client-side React payloads.
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { join, resolve, basename } from "node:path";
+import { gzipSync } from "node:zlib";
+const dir = resolve(process.argv[2] || "out");
+const read = (file) => readFileSync(join(dir, file), "utf8");
+const data = JSON.parse(readFileSync("src/data/collection.json", "utf8"));
+const site = "https://xn--36-6kcao2dwaf3k.xn--p1ai";
+const pages = [
+  "/",
+  "/catalog/",
+  "/compare/",
+  "/contact/",
+  ...data.map((p) => "/catalog/" + p.id + "/"),
+];
+const titles = new Set(),
+  descriptions = new Set(),
+  refs = new Set();
+let count = 0;
+const errors = [];
+function check(ok, message) {
+  count++;
+  if (!ok) errors.push(message);
 }
-
-/* A26: sitemap содержит оба URL, без якорей/дублей */
-if (existsSync(sitemapPath)) {
-  const sm = readFileSync(sitemapPath, "utf8");
-  const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => x[1]);
-  const need = [`https://xn--36-6kcao2dwaf3k.xn--p1ai/`, `https://xn--36-6kcao2dwaf3k.xn--p1ai/contact/`];
-  const locsClean = locs.every((u) => u.startsWith("https://xn--36-6kcao2dwaf3k.xn--p1ai") && !u.includes("#") && !u.includes("www") && !u.includes("utm"));
-  check("A26 sitemap: / и /contact/, 2 URL, без мусора", locs.length === 2 && need.every((u) => locs.includes(u)) && locsClean, `${locs.length} URL`);
-} else check("A26 sitemap.xml существует", false);
-
-/* ---------- B. Целостность ассетов ---------- */
-const urls = new Set();
-const re = /(?:src|href|poster|content)="(\/[^"#?]+)(?:[?#][^"]*)?"/g;
-let m;
-while ((m = re.exec(html)) !== null) {
-  const u = m[1];
-  if (/\.(js|css|webp|jpe?g|png|svg|mp4|ico|woff2?|txt|xml|html)$/.test(u)) urls.add(u);
+function target(url, base = "/") {
+  const u = new URL(url.replaceAll("&amp;", "&"), site + base);
+  if (u.origin !== site) return;
+  const file =
+    decodeURIComponent(u.pathname) +
+    (u.pathname.endsWith("/") ? "index.html" : "");
+  refs.add(file);
+  if (u.hash && u.hash.length > 1 && existsSync(join(dir, file)))
+    check(
+      read(file).includes('id="' + decodeURIComponent(u.hash.slice(1)) + '"'),
+      base + " missing anchor " + url,
+    );
 }
-const ogImg = html.match(/property="og:image" content="([^"]+)"/);
-if (ogImg) urls.add(new URL(ogImg[1]).pathname);
-
-let missing = [];
-for (const u of urls) {
-  const p = join(ROOT, decodeURIComponent(u));
-  if (!existsSync(p)) missing.push(u);
-}
-check("B1 все URL из index.html существуют", missing.length === 0, missing.length ? "404: " + missing.join(", ") : `${urls.size} ссылок ок`);
-
-/* битые ссылки внутри JS-чанков на /products-opt|/products (выборочно) */
-const chunkDir = join(ROOT, "_next", "static", "chunks");
-const chunkRefs = new Set();
-for (const f of readdirSync(chunkDir)) {
-  if (!f.endsWith(".js")) continue;
-  const s = readFileSync(join(chunkDir, f), "utf8");
-  const r2 = /\/(products-opt|products)\/[a-zA-Z0-9._-]+\.(webp|jpe?g|png|mp4)/g;
-  let r;
-  while ((r = r2.exec(s)) !== null) chunkRefs.add(r[0]);
-}
-const missingChunks = [...chunkRefs].filter((u) => !existsSync(join(ROOT, u)));
-check("B2 ассеты из JS-чанков существуют", missingChunks.length === 0, missingChunks.length ? "404: " + missingChunks.join(", ") : `${chunkRefs.size} ссылок ок`);
-
-/* ---------- C. Perf-маркеры и размеры ---------- */
-check("C1 hero.mp4 НЕ в HTML (idle-монтаж)", !html.includes("hero.mp4"));
-check("C2 preload=none у видео сравнения", html.includes('preload="none"'));
-check("C3 пути /products-opt/ используются", html.includes("/products-opt/"));
-check("C4 верификационные мета ×2", (html.match(/(google-site-verification|yandex-verification)/g) || []).length >= 2);
-
-const walk = (dir, cb) => {
-  for (const f of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, f.name);
-    f.isDirectory() ? walk(p, cb) : cb(p);
+const locs = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(
+  (m) => m[1],
+);
+check(
+  locs.length === pages.length && pages.every((p) => locs.includes(site + p)),
+  "sitemap should cover every public URL exactly once",
+);
+const robots = read("robots.txt");
+check(
+  robots.includes("Sitemap: " + site + "/sitemap.xml") &&
+    !/^Disallow:\s*\/\s*$/im.test(robots),
+  "robots.txt",
+);
+for (const file of [
+  "favicon.ico",
+  "favicon.svg",
+  "apple-touch-icon.png",
+  "404.html",
+  "yandex_40b673b993338f11.html",
+])
+  target("/" + file);
+for (const path of pages) {
+  const source = read(path + "index.html");
+  const html = source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  const meta = (key) =>
+    html.match(
+      new RegExp('<meta (?:name|property)="' + key + '" content="([^"]*)"'),
+    )?.[1];
+  const title = html.match(/<title>(.+?)<\/title>/)?.[1],
+    description = meta("description");
+  const verify = (ok, label) => check(ok, path + " " + label);
+  verify(
+    title && title.length > 16 && !titles.has(title),
+    "empty or duplicate title",
+  );
+  verify(
+    description && description.length > 45 && !descriptions.has(description),
+    "short or duplicate description",
+  );
+  titles.add(title);
+  descriptions.add(description);
+  verify(!/<meta\b[^>]*noindex/i.test(html), "noindex");
+  verify((html.match(/<h1\b/g) || []).length === 1, "one H1");
+  verify(html.includes('<html lang="ru"'), "document language");
+  verify(
+    html.includes('rel="canonical" href="' + site + path + '"'),
+    "canonical",
+  );
+  verify(
+    meta("og:url") === site + path &&
+      meta("og:title") === title &&
+      meta("og:description") === description,
+    "Open Graph",
+  );
+  verify(
+    meta("og:image")?.startsWith(site + "/") &&
+      meta("twitter:card") === "summary_large_image",
+    "social preview",
+  );
+  if (meta("og:image")) target(meta("og:image"));
+  verify(
+    meta("google-site-verification") ===
+      "S247pV9rj4NrXLqqU0EscFlY73aGiRyO-bfPHkcgorM" &&
+      meta("yandex-verification") === "40b673b993338f11",
+    "site verification",
+  );
+  verify(
+    [
+      "tel:+79515596622",
+      "https://t.me/snaryaga36",
+      "https://vk.ru/club240233552",
+      "https://wa.me/79515596622",
+      "mailto:info@снаряга36.рф",
+    ].every((u) => html.includes('href="' + u + '"')),
+    "contact channels",
+  );
+  const graph = [
+    ...source.matchAll(
+      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+    ),
+  ].flatMap((m) => JSON.parse(m[1])["@graph"]);
+  const schema = (type) => graph.find((node) => node["@type"] === type);
+  verify(
+    path === "/"
+      ? schema("Organization") && schema("WebSite") && schema("FAQPage")
+      : schema("BreadcrumbList") && !schema("FAQPage"),
+    "structured data",
+  );
+  if (path === "/contact/")
+    verify(schema("ContactPage") && schema("Organization"), "contact schema");
+  if (path === "/" || path === "/catalog/") {
+    const list = schema("ItemList")?.itemListElement;
+    verify(
+      list?.length === data.length &&
+        data.every(
+          ({ id }, i) =>
+            html.includes('href="/catalog/' + id + '/"') &&
+            list[i].url === site + "/catalog/" + id + "/",
+        ),
+      "static catalog and schema",
+    );
   }
-};
-const buckets = { html: 0, js: 0, css: 0, image: 0, video: 0, font: 0, other: 0 };
-let total = 0;
-walk(ROOT, (p) => {
-  const sz = statSync(p).size;
-  total += sz;
-  if (p.endsWith(".html")) buckets.html += sz;
-  else if (p.endsWith(".js")) buckets.js += sz;
-  else if (p.endsWith(".css")) buckets.css += sz;
-  else if (/\.(webp|jpe?g|png|svg|ico)$/.test(p)) buckets.image += sz;
-  else if (p.endsWith(".mp4")) buckets.video += sz;
-  else if (/\.woff2?$/.test(p)) buckets.font += sz;
-  else buckets.other += sz;
-});
-const kb = (n) => (n / 1024).toFixed(0) + " КБ";
-const mb = (n) => (n / 1048576).toFixed(1) + " МБ";
-console.log("\n--- Размеры out/ ---");
-console.log(`всего: ${mb(total)} | html: ${mb(buckets.html)} | js: ${mb(buckets.js)} | css: ${kb(buckets.css)} | картинки: ${mb(buckets.image)} | видео: ${mb(buckets.video)} | шрифты: ${kb(buckets.font)}`);
-const gz = (p) => gzipSync(readFileSync(p)).length;
-const gzHtml = gz(join(ROOT, "index.html"));
-console.log(`index.html: ${kb(html.length)} raw → ${kb(gzHtml)} gzip`);
-
-console.log(`\nИТОГО: ${pass} PASS, ${fail} FAIL`);
-process.exit(fail ? 1 : 0);
+  const row = data.find((p) => path === "/catalog/" + p.id + "/");
+  if (row) {
+    const product = schema("Product");
+    verify(
+      product?.name === row.name &&
+        product.sku === row.id &&
+        product.url === site + path &&
+        product.image[0] === site + row.images.main,
+      "SKU and product metadata",
+    );
+    verify(
+      !product?.offers && !product?.aggregateRating,
+      "no unverified price or rating",
+    );
+    verify(
+      html.includes('class="specs"') && html.includes("Цена по запросу"),
+      "static details",
+    );
+  }
+  for (const m of html.matchAll(/\b(?:src|href|poster)="([^"]+)"/gi))
+    target(m[1], path);
+  for (const m of html.matchAll(/\b(?:image)?srcset="([^"]+)"/gi))
+    for (const s of m[1].split(",")) target(s.trim().split(/\s+/)[0], path);
+  for (const tag of html.match(/<img\b[^>]*>/g) || [])
+    verify(/\balt=/.test(tag), "image without alt");
+  for (const tag of html.match(/<video\b[^>]*>/g) || [])
+    verify(
+      tag.includes('preload="none"') && !tag.includes("autoPlay"),
+      "video preload",
+    );
+}
+for (const p of data)
+  for (const url of [
+    p.images.main,
+    p.images.hover,
+    ...(p.gallery || []).map((x) => x.src),
+  ]) {
+    target(url);
+    for (const width of [360, 720])
+      target("/derived/" + basename(url) + "-" + width + ".webp");
+  }
+let bytes = 0;
+for (const file of readdirSync(dir, { recursive: true })) {
+  const info = statSync(join(dir, file));
+  if (!info.isFile()) continue;
+  bytes += info.size;
+  if (file.endsWith(".css"))
+    for (const m of read(file).matchAll(/url\(["']?(\/[^"')]+)["']?\)/g))
+      target(m[1]);
+}
+for (const ref of refs)
+  check(
+    existsSync(join(dir, ref)) && statSync(join(dir, ref)).isFile(),
+    "missing " + ref,
+  );
+console.log(
+  pages.length +
+    " pages, " +
+    refs.size +
+    " distinct paths, " +
+    (bytes / 1048576).toFixed(2) +
+    " MiB. Home: " +
+    Buffer.byteLength(read("index.html")) +
+    " bytes, gzip " +
+    gzipSync(read("index.html")).length,
+);
+console.log(count + " checks, " + errors.length + " failed");
+for (const message of errors) console.error(message);
+if (errors.length) process.exitCode = 1;

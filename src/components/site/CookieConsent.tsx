@@ -244,7 +244,7 @@ export default function CookieConsent() {
         {expanded && (
           <div className="mb-4 space-y-2" style={{ animation: "sn-slide-down 0.25s ease-out" }}>
             {CATEGORIES.map((cat) => {
-              const isOn = cat.locked ? true : toggleState(cat.id);
+              const isOn = cat.id === "necessary" ? true : toggleState(cat.id);
               return (
                 <div
                   key={cat.id}
@@ -260,7 +260,7 @@ export default function CookieConsent() {
                     aria-checked={isOn}
                     aria-label={`Категория: ${cat.label}`}
                     disabled={cat.locked}
-                    onClick={() => !cat.locked && toggleSet(cat.id, !isOn)}
+                    onClick={() => cat.id !== "necessary" && toggleSet(cat.id, !isOn)}
                     className={`relative flex-shrink-0 w-10 h-6 rounded-full transition-colors duration-300 cursor-pointer border-none ${
                       isOn
                         ? "bg-[var(--olive)]"

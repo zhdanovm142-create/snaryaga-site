@@ -9,10 +9,7 @@ const nextConfig: NextConfig = {
   },
   // Trailing slashes so exported folders serve index.html on any static host.
   trailingSlash: true,
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  reactStrictMode: false,
+  reactStrictMode: true,
 };
 
 export default nextConfig;

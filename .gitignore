@@ -2,6 +2,9 @@
 
 # dependencies
 node_modules
+/public/derived/
+/reports/
+/test-results/
 /.pnp
 .pnp.*
 .yarn/*

@@ -1,0 +1,668 @@
+[
+  {
+    "id": "kostyum-malyy-byurger",
+    "category": "IR Suit",
+    "name": "Костюм «Малый Бугор»",
+    "description": "Самая лёгкая модель линейки. Куртка с капюшоном и брюки, общий вес 1,6 кг.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/suit-small-1.webp",
+      "hover": "/products-opt/suit-small-2.webp"
+    },
+    "alt": {
+      "main": "Костюм Малый Бугор, вид спереди",
+      "hover": "Костюм «Малый Бугор», вид сбоку"
+    },
+    "specs": [
+      {
+        "label": "Вес",
+        "value": "1,6 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "IR-экран + Oxford 210D"
+      },
+      {
+        "label": "Покрытие",
+        "value": "Капюшон, куртка, брюки"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chulki-ik",
+      "chehol-na-ryukzak"
+    ],
+    "leadTime": "5–7 дней",
+    "summary": "1,6 кг",
+    "group": "Костюмы",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "featured": 2,
+    "gallery": [
+      {
+        "src": "/products-opt/suit-small-3.webp",
+        "alt": "Костюм «Малый Бугор» · вид сзади"
+      },
+      {
+        "src": "/products-opt/suit-small-4.webp",
+        "alt": "Костюм «Малый Бугор» · вид сбоку"
+      }
+    ]
+  },
+  {
+    "id": "kostyum-sredniy-byurger",
+    "category": "IR Suit",
+    "name": "Костюм «Средний Бугор»",
+    "description": "Куртка с капюшоном и брюки из плотной ткани Oxford 500D.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/suit-medium-1.webp",
+      "hover": "/products-opt/suit-medium-2.webp"
+    },
+    "alt": {
+      "main": "«Средний Бугор» со спины",
+      "hover": "«Средний Бугор» в три четверти"
+    },
+    "specs": [
+      {
+        "label": "Вес",
+        "value": "2,1 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "IR-экран + Oxford 500D"
+      },
+      {
+        "label": "Покрытие",
+        "value": "Капюшон, куртка, брюки"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chulki-ik",
+      "chehol-na-ryukzak"
+    ],
+    "leadTime": "5–7 дней",
+    "summary": "2,1 кг",
+    "group": "Костюмы",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "featured": 3
+  },
+  {
+    "id": "kostyum-bolshoy-byurger",
+    "category": "IR Suit",
+    "name": "Костюм «Большой Бугор»",
+    "description": "Расширенная комплектация с перчатками и бахилами. Усиленные колени и локти.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/suit-big-2.webp",
+      "hover": "/products-opt/suit-big-1.webp"
+    },
+    "alt": {
+      "main": "Костюм Большой Бугор, фронтальный вид",
+      "hover": "Костюм «Большой Бугор», вид сзади в три четверти"
+    },
+    "specs": [
+      {
+        "label": "Вес",
+        "value": "2,8 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "Двойной IR-экран + Oxford 500D"
+      },
+      {
+        "label": "Покрытие",
+        "value": "Капюшон, куртка, брюки, перчатки, бахилы"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chulki-ik",
+      "komplekt-polno"
+    ],
+    "leadTime": "7–10 дней",
+    "summary": "2,8 кг",
+    "group": "Костюмы",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "featured": 1,
+    "gallery": [
+      {
+        "src": "/products-opt/suit-big-3.webp",
+        "alt": "Костюм «Большой Бугор» · вид сбоку"
+      },
+      {
+        "src": "/products-opt/suit-big-4.webp",
+        "alt": "Костюм «Большой Бугор» · со спины"
+      }
+    ]
+  },
+  {
+    "id": "kostyum-klassicheskiy",
+    "category": "IR Suit",
+    "name": "Костюм «Классический»",
+    "description": "Прямой крой, куртка-анорак с капюшоном и брюки из Oxford 330D.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/suit-classic-1.webp",
+      "hover": "/products-opt/suit-classic-2.webp"
+    },
+    "alt": {
+      "main": "Костюм Классический, фронтальный вид",
+      "hover": "Костюм Классический, вид со спины"
+    },
+    "specs": [
+      {
+        "label": "Вес",
+        "value": "1,9 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "IR-экран + Oxford 330D"
+      },
+      {
+        "label": "Покрытие",
+        "value": "Капюшон, анорак, брюки"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chulki-ik"
+    ],
+    "leadTime": "4–6 дней",
+    "summary": "1,9 кг",
+    "group": "Костюмы",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "gallery": [
+      {
+        "src": "/products-opt/suit-classic-3.webp",
+        "alt": "Костюм «Классический» · детали кроя"
+      },
+      {
+        "src": "/products-opt/suit-classic-4.webp",
+        "alt": "Костюм «Классический» · спинка"
+      },
+      {
+        "src": "/products-opt/suit-classic-5.webp",
+        "alt": "Костюм «Классический» · вид сбоку"
+      }
+    ]
+  },
+  {
+    "id": "kostyum-sredniy-byurger-dvustoronniy",
+    "category": "Reversible Suit",
+    "name": "Костюм «Средний Бугор Двусторонний»",
+    "description": "Двусторонний вариант «Среднего Бугра». Куртка с капюшоном и брюки.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/suit-medium-rev.webp",
+      "hover": "/products-opt/suit-medium-rev.webp"
+    },
+    "alt": {
+      "main": "Двусторонняя модель в расцветке с рисунком",
+      "hover": "Двусторонняя модель в расцветке с рисунком"
+    },
+    "specs": [
+      {
+        "label": "Вес",
+        "value": "2,3 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "Двухслойный IR-экран"
+      },
+      {
+        "label": "Покрытие",
+        "value": "Капюшон, куртка, брюки"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chulki-ik",
+      "chehol-na-ryukzak"
+    ],
+    "leadTime": "6–8 дней",
+    "summary": "2,3 кг",
+    "group": "Костюмы",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ]
+  },
+  {
+    "id": "kostyum-bolshoy-byurger-dvustoronniy",
+    "category": "Reversible Suit",
+    "name": "Костюм «Большой Бугор Двусторонний»",
+    "description": "Двусторонняя модель с перчатками и бахилами.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/suit-big-rev.webp",
+      "hover": "/products-opt/suit-big-rev.webp"
+    },
+    "alt": {
+      "main": "Двусторонняя модель в расцветке с рисунком",
+      "hover": "Двусторонняя модель в расцветке с рисунком"
+    },
+    "specs": [
+      {
+        "label": "Вес",
+        "value": "3,1 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "Двойной IR-экран"
+      },
+      {
+        "label": "Покрытие",
+        "value": "Капюшон, куртка, брюки, перчатки, бахилы"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chulki-ik",
+      "komplekt-polno"
+    ],
+    "leadTime": "8–12 дней",
+    "summary": "3,1 кг",
+    "group": "Костюмы",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ]
+  },
+  {
+    "id": "komplekt-polno",
+    "category": "Full Kit",
+    "name": "Полный комплект",
+    "description": "В комплект входят пончо и дополнительная накидка из ткани «Оксфорд».",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/poncho-2.webp",
+      "hover": "/products-opt/poncho-2.webp"
+    },
+    "alt": {
+      "main": "Пончо из комплекта",
+      "hover": "Пончо из комплекта"
+    },
+    "specs": [
+      {
+        "label": "Состав",
+        "value": "Пончо и накидка из ткани «Оксфорд»"
+      }
+    ],
+    "boughtTogether": [
+      "poncho-ik"
+    ],
+    "summary": "Пончо + накидка",
+    "group": "Комплекты",
+    "imageCaption": "На фото показано только пончо. Накидка входит в комплект."
+  },
+  {
+    "id": "poncho-ik",
+    "category": "Accessory",
+    "name": "Пончо ИК",
+    "description": "Пончо свободного кроя с капюшоном. Поставляется отдельно, без накидки.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/poncho-1.webp",
+      "hover": "/products-opt/poncho-2.webp"
+    },
+    "alt": {
+      "main": "Пончо ИК, вид спереди",
+      "hover": "Пончо в развёрнутом виде"
+    },
+    "specs": [
+      {
+        "label": "Комплект",
+        "value": "1 шт"
+      },
+      {
+        "label": "Вес",
+        "value": "0,6 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "IR-экран + Oxford 210D"
+      },
+      {
+        "label": "Покрытие",
+        "value": "Плечи, спина, руки"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "komplekt-polno"
+    ],
+    "leadTime": "3–5 дней",
+    "summary": "1 предмет",
+    "group": "Аксессуары"
+  },
+  {
+    "id": "plashch-palatka",
+    "category": "Accessory",
+    "name": "Плащ-палатка ИК",
+    "description": "Полотно 180 × 140 см с капюшоном. Складывается для переноски.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/raincoat-1.webp",
+      "hover": "/products-opt/raincoat-2.webp"
+    },
+    "alt": {
+      "main": "Плащ-палатка ИК, вид 1",
+      "hover": "Плащ-палатка ИК, вид 2"
+    },
+    "specs": [
+      {
+        "label": "Размер",
+        "value": "180×140 см"
+      },
+      {
+        "label": "Вес",
+        "value": "0,9 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "IR-экран + Oxford 500D"
+      },
+      {
+        "label": "Назначение",
+        "value": "Плащ / укрытие / носилки"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "poncho-ik",
+      "chehol-na-ryukzak"
+    ],
+    "leadTime": "4–6 дней",
+    "summary": "180 × 140 см",
+    "group": "Аксессуары",
+    "gallery": [
+      {
+        "src": "/products-opt/raincoat-3.webp",
+        "alt": "Плащ-палатка ИК · профиль"
+      },
+      {
+        "src": "/products-opt/raincoat-4.webp",
+        "alt": "Плащ-палатка ИК · вид сзади"
+      },
+      {
+        "src": "/products-opt/raincoat-5.webp",
+        "alt": "Плащ-палатка ИК · общий вид"
+      }
+    ]
+  },
+  {
+    "id": "chulki-ik",
+    "category": "Accessory",
+    "name": "Чулки ИК",
+    "description": "Пара чулок универсального размера. Посадка регулируется стяжками.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/leggings-2.webp",
+      "hover": "/products/leggings-1.jpg"
+    },
+    "alt": {
+      "main": "Чулки, общий вид пары",
+      "hover": "Регулировка чулок на поясе"
+    },
+    "specs": [
+      {
+        "label": "Комплект",
+        "value": "пара"
+      },
+      {
+        "label": "Вес",
+        "value": "0,3 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "IR-экран + эластан"
+      },
+      {
+        "label": "Размер",
+        "value": "универсальный (стягивается)"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chehol-na-ryukzak"
+    ],
+    "leadTime": "2–3 дня",
+    "summary": "Пара",
+    "group": "Аксессуары"
+  },
+  {
+    "id": "chehol-na-ryukzak",
+    "category": "Accessory",
+    "name": "Чехол на рюкзак ИК",
+    "description": "Отдельный чехол для рюкзака объёмом до 60 литров.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/ryukzak-fantom-1.webp",
+      "hover": "/products-opt/ryukzak-fantom-1.webp"
+    },
+    "alt": {
+      "main": "Чехол на рюкзаке, общий вид",
+      "hover": "Чехол на рюкзаке, общий вид"
+    },
+    "specs": [
+      {
+        "label": "Совместимость",
+        "value": "рюкзаки до 60 л"
+      },
+      {
+        "label": "Вес",
+        "value": "0,4 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "IR-экран + Oxford 210D"
+      },
+      {
+        "label": "Цвет",
+        "value": "Олива / Койот"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chulki-ik"
+    ],
+    "leadTime": "2–4 дня",
+    "summary": "до 60 л",
+    "group": "Аксессуары",
+    "imageCaption": "На фото чехол на рюкзаке. Рюкзак в комплект не входит."
+  },
+  {
+    "id": "ryukzak-ten-20",
+    "category": "Assault Pack",
+    "name": "Рюкзак «Тень-20»",
+    "description": "Компактная модель на 20 л с анатомической спинкой и внешними креплениями.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/ryukzak-ten-1.webp",
+      "hover": "/products-opt/ryukzak-ten-2.webp"
+    },
+    "alt": {
+      "main": "Рюкзак 20л вид 1",
+      "hover": "Рюкзак 20л вид 2"
+    },
+    "specs": [
+      {
+        "label": "Объём",
+        "value": "20 л"
+      },
+      {
+        "label": "Вес",
+        "value": "1,1 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "Оксфорд 500D + IR-экран"
+      },
+      {
+        "label": "Грузоподъёмность",
+        "value": "до 25 кг"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chehol-na-ryukzak",
+      "chulki-ik"
+    ],
+    "leadTime": "3–5 дней",
+    "summary": "20 л",
+    "group": "Рюкзаки"
+  },
+  {
+    "id": "ryukzak-fantom-50",
+    "category": "Patrol Pack",
+    "name": "Рюкзак «Фантом-50»",
+    "description": "Рюкзак на 50 л с регулируемой подвесной системой.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/ryukzak-fantom-1.webp",
+      "hover": "/products-opt/ryukzak-fantom-1.webp"
+    },
+    "alt": {
+      "main": "Чехол на рюкзаке, общий вид",
+      "hover": "Чехол на рюкзаке, общий вид"
+    },
+    "specs": [
+      {
+        "label": "Объём",
+        "value": "50 л"
+      },
+      {
+        "label": "Вес",
+        "value": "1,8 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "Оксфорд 1000D + IR-экран"
+      },
+      {
+        "label": "Грузоподъёмность",
+        "value": "до 40 кг"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chehol-na-ryukzak",
+      "chulki-ik"
+    ],
+    "leadTime": "3–5 дней",
+    "summary": "50 л",
+    "group": "Рюкзаки",
+    "imageCaption": "На фото рюкзак в чехле. Внешний вид самой модели уточните у менеджера."
+  },
+  {
+    "id": "ryukzak-bastion-100",
+    "category": "Heavy Pack",
+    "name": "Рюкзак «Бастион-100»",
+    "description": "Грузовая модель на 100 л из плотной ткани Oxford 1000D.",
+    "price": "По запросу",
+    "images": {
+      "main": "/products-opt/ryukzak-bastion-1.webp",
+      "hover": "/products-opt/ryukzak-bastion-2.webp"
+    },
+    "alt": {
+      "main": "Рюкзак 100л вид 1",
+      "hover": "Рюкзак 100л вид 2"
+    },
+    "specs": [
+      {
+        "label": "Объём",
+        "value": "100 л"
+      },
+      {
+        "label": "Вес",
+        "value": "2,6 кг"
+      },
+      {
+        "label": "Материал",
+        "value": "Оксфорд 1000D + двойной IR-экран"
+      },
+      {
+        "label": "Грузоподъёмность",
+        "value": "до 50 кг"
+      },
+      {
+        "label": "ИК-диапазон",
+        "value": "3–14 мкм"
+      }
+    ],
+    "boughtTogether": [
+      "chehol-na-ryukzak",
+      "komplekt-polno"
+    ],
+    "leadTime": "5–7 дней",
+    "summary": "100 л",
+    "group": "Рюкзаки"
+  }
+]
