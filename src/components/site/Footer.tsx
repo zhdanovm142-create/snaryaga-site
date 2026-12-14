@@ -87,11 +87,11 @@ export default function Footer() {
               Каталог
             </div>
             <ul className="list-none p-0 m-0 space-y-3">
-              <li><a href="#products" className="text-[var(--text2)] no-underline text-[0.85rem] transition-colors hover:text-[var(--olive-light)] hover:pl-1">Рюкзаки 20L / 50L / 100L</a></li>
+              <li><a href="#backpacks" className="text-[var(--text2)] no-underline text-[0.85rem] transition-colors hover:text-[var(--olive-light)] hover:pl-1">Рюкзаки 20L / 50L / 100L</a></li>
+              <li><a href="#poncho" className="text-[var(--text2)] no-underline text-[0.85rem] transition-colors hover:text-[var(--olive-light)] hover:pl-1">Накидки</a></li>
               <li><a href="#suits" className="text-[var(--text2)] no-underline text-[0.85rem] transition-colors hover:text-[var(--olive-light)] hover:pl-1">Костюмы «Бугор»</a></li>
               <li><a href="#burger-chooser" className="text-[var(--text2)] no-underline text-[0.85rem] transition-colors hover:text-[var(--olive-light)] hover:pl-1">Подбор костюма</a></li>
-              <li><a href="#poncho" className="text-[var(--text2)] no-underline text-[0.85rem] transition-colors hover:text-[var(--olive-light)] hover:pl-1">Накидки</a></li>
-              <li><a href="#contact" className="text-[var(--text2)] no-underline text-[0.85rem] transition-colors hover:text-[var(--olive-light)] hover:pl-1">Индивидуальный пошив</a></li>
+              <li><a href="#tailoring" className="text-[var(--text2)] no-underline text-[0.85rem] transition-colors hover:text-[var(--olive-light)] hover:pl-1">Индивидуальный пошив</a></li>
             </ul>
           </div>
 
@@ -168,7 +168,7 @@ export default function Footer() {
           <div className="text-[0.72rem] text-[var(--text3)]">
             © 2019–{new Date().getFullYear()} СНАРЯГА36 (Снаряга 36) · ИП · Воронеж · Все права защищены
           </div>
-          <div className="flex gap-6 items-center">
+          <div className="flex flex-wrap gap-x-6 gap-y-3 items-center">
             <a href="#" className="text-[0.72rem] text-[var(--text3)] no-underline transition-colors hover:text-[var(--text2)]">
               Политика конфиденциальности
             </a>

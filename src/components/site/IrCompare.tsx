@@ -152,7 +152,7 @@ export default function IrCompare() {
   }, [fail.cam, fail.th]);
 
   return (
-    <section id="ir-compare" className="sn-section !pt-0">
+    <section id="ir-compare" className="sn-section">
       <header className="reveal mb-10">
         <div className="font-mono-brand text-[0.68rem] text-[var(--olive)] tracking-[3px] uppercase mb-4 flex items-center gap-4 before:content-[''] before:w-[30px] before:h-px before:bg-[var(--olive)]">
           Демонстрация

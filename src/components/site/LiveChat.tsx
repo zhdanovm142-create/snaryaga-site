@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const PHONE = "79515596622"; // без + для ссылок
-const PHONE_DISPLAY = "+7 (951) 559-66-22";
+
 
 const TELEGRAM_URL = "https://t.me/+79515596622";
 const WHATSAPP_URL = `https://wa.me/${PHONE}?text=${encodeURIComponent(
@@ -56,11 +56,6 @@ const ICONS = {
       <path d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.587-1.496c.598-.189 1.365 1.26 2.179 1.818.616.42 1.084.328 1.084.328l2.178-.03s1.14-.07.6-.964c-.044-.073-.314-.661-1.618-1.869-1.366-1.265-1.183-1.06.462-3.246.998-1.328 1.398-2.14 1.273-2.487-.12-.332-.856-.244-.856-.244l-2.45.015s-.182-.025-.316.056c-.132.079-.216.263-.216.263s-.388 1.032-.904 1.91c-1.092 1.856-1.528 1.954-1.708 1.838-.416-.268-.312-1.075-.312-1.65 0-1.793.272-2.54-.53-2.733-.266-.064-.462-.106-1.142-.113-.872-.009-1.608.003-2.024.207-.278.136-.492.44-.362.457.161.022.524.098.718.362.25.34.24 1.104.24 1.104s.144 2.11-.335 2.372c-.328.18-.778-.187-1.744-1.865-.494-.859-.868-1.81-.868-1.81s-.072-.176-.2-.27c-.155-.114-.372-.15-.372-.15l-2.328.015s-.35.01-.478.162c-.114.135-.009.414-.009.414s1.826 4.272 3.892 6.418c1.894 1.968 4.044 1.84 4.044 1.84h.974z" />
     </svg>
   ),
-  phone: (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2z" />
-    </svg>
-  ),
 };
 
 interface Channel {
@@ -73,14 +68,6 @@ interface Channel {
 }
 
 const CHANNELS: Channel[] = [
-  {
-    id: "phone",
-    label: "Позвонить",
-    desc: PHONE_DISPLAY,
-    href: `tel:+${PHONE}`,
-    icon: ICONS.phone,
-    color: "var(--olive)",
-  },
   {
     id: "whatsapp",
     label: "WhatsApp",
@@ -117,6 +104,29 @@ export default function LiveChat() {
     return () => clearTimeout(t);
   }, []);
 
+  const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const escape = (event: KeyboardEvent) => {
+      if(event.key === "Escape"){
+        setOpen(false);
+        button.current?.focus({preventScroll:true});
+      }
+    };
+    const dismiss = (event: PointerEvent | FocusEvent) => {
+      if (!button.current?.contains(event.target as Node) && !panel.current?.contains(event.target as Node)) setOpen(false);
+    };
+    panel.current?.querySelector("button")?.focus({preventScroll:true});
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  },[open]);
   if (!mounted) return null;
 
   return (
@@ -124,7 +134,7 @@ export default function LiveChat() {
       {/* Popover с каналами связи */}
       {open && (
         <div
-          className="fixed right-6 bottom-[8.5rem] sm:bottom-32 z-[1500] w-[300px] bg-[var(--bg2)] border border-[var(--olive-dark)] shadow-[0_10px_40px_rgba(0,0,0,0.6)]"
+          ref={panel} id="sn-messengers" className="fixed right-6 z-[1500] w-[300px] bg-[var(--bg2)] border border-[var(--olive-dark)] shadow-[0_10px_40px_rgba(0,0,0,0.6)]"
           style={{ animation: "sn-slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1)" }}
           role="dialog"
           aria-label="Каналы связи"
@@ -140,7 +150,7 @@ export default function LiveChat() {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {setOpen(false);button.current?.focus({preventScroll:true});}}
               aria-label="Закрыть"
               className="w-7 h-7 flex items-center justify-center bg-[var(--bg)] border border-[var(--border-brand)] text-[var(--text2)] cursor-pointer transition-all hover:border-[var(--olive)] hover:text-[var(--text)]"
             >
@@ -152,8 +162,8 @@ export default function LiveChat() {
               <li key={c.id}>
                 <a
                   href={c.href}
-                  target={c.id === "phone" ? undefined : "_blank"}
-                  rel={c.id === "phone" ? undefined : "noopener noreferrer"}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center gap-3 p-2.5 no-underline text-[var(--text)] hover:bg-[var(--bg3)] transition-colors group"
                 >
                   <span
@@ -188,8 +198,8 @@ export default function LiveChat() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Закрыть каналы связи" : "Открыть каналы связи"}
-        aria-expanded={open}
-        className={`fixed right-6 bottom-[6.5rem] sm:bottom-24 z-[1500] w-12 h-12 flex items-center justify-center cursor-pointer transition-all duration-300 text-white border-none ${
+        ref={button} aria-expanded={open} aria-controls={open ? "sn-messengers" : undefined}
+        className={`sn-chat fixed right-6 bottom-24 z-[1500] w-12 h-12 flex items-center justify-center cursor-pointer transition-all duration-300 text-white border-none ${
           open
             ? "bg-[var(--bg2)] text-[var(--text2)] border border-[var(--border-brand)] rotate-90"
             : "bg-[var(--olive)] hover:bg-[var(--olive-light)] hover:scale-105"

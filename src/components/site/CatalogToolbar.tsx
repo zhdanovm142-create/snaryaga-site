@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useSectionAction } from "./navigation";
+import { useCallback, useMemo, useState } from "react";
 import {
   PRODUCTS,
   CATEGORY_LABELS,
@@ -44,7 +45,9 @@ function buildFilterLabels(): { id: FilterCategory; label: string }[] {
   return list;
 }
 
+const PACKS = new Set(["Assault Pack", "Patrol Pack", "Heavy Pack"]);
 const FILTER_LABELS = buildFilterLabels();
+FILTER_LABELS.splice(1, 0, { id: "backpacks", label: "Рюкзаки" });
 
 const SORT_LABELS: { id: SortKey; label: string }[] = [
   { id: "default", label: "По умолчанию" },
@@ -67,12 +70,17 @@ export default function CatalogToolbar() {
   const [sort, setSort] = useState<SortKey>("default");
   const [view, setView] = useState<ViewMode>("grid");
 
+  useSectionAction(useCallback((hash: string) => {
+    if (hash !== "#products" && hash !== "#backpacks") return;
+    setFilter(hash === "#backpacks" ? "backpacks" : "all");
+    setQuery("");
+  }, []));
   const filtered = useMemo(() => {
     let list = [...PRODUCTS];
 
     // Filter by category
     if (filter !== "all") {
-      list = list.filter((p) => p.category === filter);
+      list = list.filter((p) => filter === "backpacks" ? PACKS.has(p.category) : p.category === filter);
     }
 
     // Filter by search query (по name, description, longDescription)
@@ -112,6 +120,7 @@ export default function CatalogToolbar() {
       className="bg-[var(--bg2)] border-t border-[var(--border-brand)] border-b border-[var(--border-brand)]"
     >
       <div className="sn-section">
+        <span id="backpacks" className="block h-0" aria-hidden="true" />
         <header className="reveal mb-10">
           <div className="font-mono-brand text-[0.68rem] text-[var(--olive)] tracking-[3px] uppercase mb-4 flex items-center gap-4 before:content-[''] before:w-[30px] before:h-px before:bg-[var(--olive)]">
             Продукция
@@ -347,7 +356,7 @@ import HoverZoom from "./HoverZoom";
  * прозрачные, для них сохраняем оливковый фон-сетку + multiply-обработку.
  */
 function isLocalImage(src: string): boolean {
-  return src.startsWith("/products/") || src.startsWith("/hero");
+  return src.startsWith("/products-opt/") || src.startsWith("/products/") || src.startsWith("/hero");
 }
 
 function ProductCard({
@@ -410,12 +419,13 @@ function ProductCard({
   // Фильтры (grayscale/multiply) убраны — пользователь видит оригинальное фото.
   const containerStyle: React.CSSProperties = { backgroundColor: "var(--bg3)" };
 
-  const mainImgClass = localImg
-    ? "absolute inset-0 w-full h-full object-contain transition-all duration-700 z-[2] opacity-100 group-hover:opacity-0 group-hover:scale-105"
-    : "absolute inset-0 w-full h-full object-contain transition-all duration-700 z-[2] opacity-100 group-hover:opacity-0 group-hover:scale-110";
-  const hoverImgClass = localImg
-    ? "absolute inset-0 w-full h-full object-contain transition-all duration-700 z-[1] opacity-0 group-hover:opacity-100 group-hover:scale-105"
-    : "absolute inset-0 w-full h-full object-contain transition-all duration-700 z-[1] opacity-0 group-hover:opacity-100 group-hover:scale-105";
+  const secondImage = p.images.hover !== p.images.main ? p.images.hover : undefined;
+  const photo = "absolute inset-0 w-full h-full object-contain transition-all duration-700";
+  const mainImgClass = [
+    photo, "z-[2] opacity-100", secondImage && "group-hover:opacity-0",
+    localImg ? "group-hover:scale-105" : "group-hover:scale-110",
+  ].filter(Boolean).join(" ");
+  const hoverImgClass = photo + " z-[1] opacity-0 group-hover:opacity-100 group-hover:scale-105";
 
   // List view: горизонтальная карточка — фото слева (фикс. ширина), контент справа.
   if (isList) {
@@ -439,14 +449,14 @@ function ProductCard({
           <StarIcon filled={fav} />
         </button>
 
-        <HoverZoom src={p.images.main} alt={p.alt.main} hoverSrc={p.images.hover}>
+        <HoverZoom src={p.images.main} alt={p.alt.main} hoverSrc={secondImage}>
           <div
             className="relative w-full sm:w-[200px] sm:flex-shrink-0 aspect-[2/3] overflow-hidden flex items-center justify-center cursor-pointer"
             onClick={() => onQuickView(p)}
             style={containerStyle}
           >
             <BlurImage src={p.images.main} alt={p.alt.main} className={mainImgClass} />
-            <BlurImage src={p.images.hover} alt={p.alt.hover} className={hoverImgClass} />
+            {secondImage && <BlurImage src={secondImage} alt={p.alt.hover} className={hoverImgClass} />}
             {localImg && (
               <div className="absolute inset-0 z-[2] pointer-events-none bg-gradient-to-t from-[rgba(0,0,0,0.55)] via-transparent to-transparent opacity-60" aria-hidden="true" />
             )}
@@ -549,7 +559,7 @@ function ProductCard({
         <StarIcon filled={fav} />
       </button>
 
-      <HoverZoom src={p.images.main} alt={p.alt.main} hoverSrc={p.images.hover}>
+      <HoverZoom src={p.images.main} alt={p.alt.main} hoverSrc={secondImage}>
         <div
           className="relative w-full aspect-[2/3] mb-6 overflow-hidden flex items-center justify-center cursor-pointer"
           onClick={() => onQuickView(p)}
@@ -561,12 +571,14 @@ function ProductCard({
             className={mainImgClass}
             style={{ transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)" }}
           />
-          <BlurImage
-            src={p.images.hover}
-            alt={p.alt.hover}
-            className={hoverImgClass}
-            style={{ transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)" }}
-          />
+          {secondImage && (
+            <BlurImage
+              src={secondImage}
+              alt={p.alt.hover}
+              className={hoverImgClass}
+              style={{ transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)" }}
+            />
+          )}
           {/* Виньетка для локальных фото — улучшает читаемость подписи снизу */}
           {localImg && (
             <div

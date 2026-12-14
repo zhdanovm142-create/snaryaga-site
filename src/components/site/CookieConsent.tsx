@@ -221,7 +221,7 @@ export default function CookieConsent() {
       role="dialog"
       aria-live="polite"
       aria-label="Уведомление об использовании файлов cookie"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-[440px] z-[1700] bg-[var(--bg2)] border border-[var(--olive-dark)] shadow-[0_10px_40px_rgba(0,0,0,0.6)] overflow-hidden"
+      className="sn-cookie fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-[440px] z-[1700] bg-[var(--bg2)] border border-[var(--olive-dark)] shadow-[0_10px_40px_rgba(0,0,0,0.6)] overflow-hidden"
       style={{ animation: "sn-slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1)" }}
     >
       <div className="p-5 sm:p-6">
@@ -244,7 +244,7 @@ export default function CookieConsent() {
         {expanded && (
           <div className="mb-4 space-y-2" style={{ animation: "sn-slide-down 0.25s ease-out" }}>
             {CATEGORIES.map((cat) => {
-              const isOn = cat.locked ? true : toggleState(cat.id);
+              const isOn = cat.id === "necessary" ? true : toggleState(cat.id);
               return (
                 <div
                   key={cat.id}
@@ -260,7 +260,7 @@ export default function CookieConsent() {
                     aria-checked={isOn}
                     aria-label={`Категория: ${cat.label}`}
                     disabled={cat.locked}
-                    onClick={() => !cat.locked && toggleSet(cat.id, !isOn)}
+                    onClick={() => cat.id !== "necessary" && toggleSet(cat.id, !isOn)}
                     className={`relative flex-shrink-0 w-10 h-6 rounded-full transition-colors duration-300 cursor-pointer border-none ${
                       isOn
                         ? "bg-[var(--olive)]"

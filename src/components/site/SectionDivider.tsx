@@ -27,7 +27,7 @@ export default function SectionDivider({
   if (variant === "dots") {
     return (
       <div
-        className="flex items-center justify-center gap-1.5 py-6"
+        className="sn-divider flex items-center justify-center gap-1.5 py-6"
         aria-hidden="true"
       >
         {[0, 1, 2, 3, 4].map((i) => (
@@ -47,7 +47,7 @@ export default function SectionDivider({
   if (variant === "line" && label) {
     return (
       <div
-        className="flex items-center gap-4 py-8 max-w-[1440px] mx-auto px-6 sm:px-12"
+        className="sn-divider flex items-center gap-4 py-8 max-w-[1440px] mx-auto px-6 sm:px-12"
         aria-hidden="true"
       >
         <div
@@ -71,7 +71,7 @@ export default function SectionDivider({
 
   if (variant === "tag" && label) {
     return (
-      <div className="flex justify-center py-8" aria-hidden="true">
+      <div className="sn-divider flex justify-center py-8" aria-hidden="true">
         <span
           className="inline-flex items-center gap-2 px-4 py-1.5 border font-mono-brand text-[0.62rem] uppercase tracking-[3px]"
           style={{
@@ -90,7 +90,7 @@ export default function SectionDivider({
   // diamond (default)
   return (
     <div
-      className="flex items-center justify-center gap-3 py-6"
+      className="sn-divider flex items-center justify-center gap-3 py-6"
       aria-hidden="true"
     >
       <div

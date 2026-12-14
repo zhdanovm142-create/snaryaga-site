@@ -81,7 +81,7 @@ const WEBSITE = {
     "Маскировка нового поколения — ИК-защитная экипировка: рюкзаки, накидки, костюмы из экранирующих тканей.",
 };
 
-const SIZABLE_CATEGORIES = new Set(["IR Suit", "Reversible Suit", "Full Kit"]);
+const SIZABLE_CATEGORIES = new Set(["IR Suit", "Reversible Suit"]);
 const SIZE_VARIANTS = ["S", "M", "L", "XL", "XXL"];
 
 const PRODUCT_LIST = PRODUCTS.map((p) => {

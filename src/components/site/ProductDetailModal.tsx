@@ -20,10 +20,10 @@ const SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 type Size = (typeof SIZES)[number];
 
 /** Категории, для которых предлагается выбор размера. */
-const SIZABLE_CATEGORIES = new Set(["IR Suit", "Reversible Suit", "Full Kit"]);
+const SIZABLE_CATEGORIES = new Set(["IR Suit", "Reversible Suit"]);
 
 function isLocalImage(src: string): boolean {
-  return src.startsWith("/products/") || src.startsWith("/hero");
+  return src.startsWith("/products-opt/") || src.startsWith("/products/") || src.startsWith("/hero");
 }
 
 export default function ProductDetailModal({
@@ -36,24 +36,21 @@ export default function ProductDetailModal({
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
 
-  // Scroll-lock + Esc only when modal is open
+  const modalRef = useRef<HTMLDialogElement>(null);
+  const isOpen = !!product;
   useEffect(() => {
-    if (!product) return;
-    const prev = document.body.style.overflow;
+    const modal = modalRef.current;
+    if (!isOpen || !modal) return;
+    const previous = document.activeElement;
+    const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    modal.showModal();
     return () => {
-      document.body.style.overflow = prev;
+      modal.close();
+      document.body.style.overflow = overflow;
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true});
     };
-  }, [product]);
-
-  useEffect(() => {
-    if (!product) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [product, onClose]);
+  }, [isOpen]);
 
   // Track scroll progress внутри модалки (для progress bar + scroll-to-top).
   const onScroll = () => {
@@ -73,14 +70,23 @@ export default function ProductDetailModal({
   useEffect(() => {
     if (product) {
       trackRecentlyViewed(product.id);
+      const scroll = scrollRef.current;
+      if (scroll) {
+        scroll.scrollTop = 0;
+        modalRef.current?.querySelector("button")?.focus({preventScroll:true});
+        const frame = requestAnimationFrame(onScroll);
+        return () => cancelAnimationFrame(frame);
+      }
     }
   }, [product]);
 
   if (!product) return null;
 
   return (
-    <div
-      className="fixed inset-0 bg-[rgba(0,0,0,0.88)] backdrop-blur-[8px] z-[2000] flex items-center justify-center p-4 sm:p-8"
+    <dialog
+      ref={modalRef}
+      className="sn-product-dialog"
+      onCancel={event => {event.preventDefault(); onClose();}}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -89,14 +95,12 @@ export default function ProductDetailModal({
       aria-label={`Детали: ${product.name}`}
     >
       <div
-        className="bg-[var(--bg2)] border border-[var(--border-brand)] rounded-[4px] max-w-[920px] w-full max-h-[92vh] overflow-y-auto relative"
+        className="sn-product-panel bg-[var(--bg2)] border border-[var(--border-brand)] rounded-[4px] max-w-[920px] w-full relative"
         style={{ animation: "sn-modal-in 0.3s ease" }}
-        ref={scrollRef}
-        onScroll={onScroll}
       >
         {/* Scroll progress bar — индикатор чтения сверху модалки */}
         <div
-          className="sticky top-0 left-0 right-0 h-[3px] z-20 bg-[var(--border-brand)]"
+          className="absolute top-0 left-0 right-0 h-[3px] z-20 bg-[var(--border-brand)]"
           aria-hidden="true"
         >
           <div
@@ -108,7 +112,7 @@ export default function ProductDetailModal({
           type="button"
           onClick={onClose}
           aria-label="Закрыть"
-          className="absolute top-7 right-4 z-10 w-9 h-9 bg-[var(--bg)] border border-[var(--border-brand)] flex items-center justify-center cursor-pointer text-[var(--text2)] text-[1.1rem] transition-all duration-300 hover:border-[var(--olive)] hover:text-[var(--text)]"
+          className="absolute top-3 right-3 z-10 w-10 h-10 bg-[var(--bg)] border border-[var(--border-brand)] flex items-center justify-center cursor-pointer text-[var(--text2)] text-[1.1rem] transition-all duration-300 hover:border-[var(--olive)] hover:text-[var(--text)]"
         >
           ×
         </button>
@@ -120,7 +124,7 @@ export default function ProductDetailModal({
             onClick={scrollToTop}
             aria-label="Наверх"
             title="Наверх"
-            className="sticky bottom-4 left-[calc(100%-3rem)] z-10 w-10 h-10 flex items-center justify-center bg-[var(--olive)] text-white border border-[var(--olive)] cursor-pointer transition-all duration-300 hover:bg-[var(--olive-light)] rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.4)] float-right mr-4"
+            className="absolute bottom-4 right-4 z-10 w-10 h-10 flex items-center justify-center bg-[var(--olive)] text-white border border-[var(--olive)] cursor-pointer transition-all duration-300 hover:bg-[var(--olive-light)] rounded-full shadow-[0_4px_12px_rgba(0,0,0,0.4)] "
             style={{ animation: "sn-hover-zoom-in 0.2s ease-out" }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -131,14 +135,16 @@ export default function ProductDetailModal({
 
         {/* key={product.id} — при смене товара внутренний компонент перемонтируется,
             что сбрасывает useState без setState в effect. */}
+        <div ref={scrollRef} onScroll={onScroll} className="sn-product-scroll">
         <ProductDetailContent
           key={product.id}
           product={product}
           onOrder={onOrder}
           onSelectRelated={onSelectRelated}
         />
+        </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -215,41 +221,42 @@ function ProductDetailContent({
               />
             )}
           </div>
-          {/* Thumbnails */}
-          <div className="flex gap-2 mt-3">
-            <button
-              type="button"
-              onClick={() => setActiveImg("main")}
-              aria-label="Вид 1"
-              className={`relative w-16 h-16 overflow-hidden border-2 cursor-pointer transition-colors ${
-                activeImg === "main"
-                  ? "border-[var(--olive)]"
-                  : "border-[var(--border-brand)] hover:border-[var(--olive-dark)]"
-              }`}
-            >
-              <img
-                src={product.images.main}
-                alt={product.alt.main}
-                className={thumbImgClass}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveImg("hover")}
-              aria-label="Вид 2"
-              className={`relative w-16 h-16 overflow-hidden border-2 cursor-pointer transition-colors ${
-                activeImg === "hover"
-                  ? "border-[var(--olive)]"
-                  : "border-[var(--border-brand)] hover:border-[var(--olive-dark)]"
-              }`}
-            >
-              <img
-                src={product.images.hover}
-                alt={product.alt.hover}
-                className={thumbImgClass}
-              />
-            </button>
-          </div>
+          {product.images.main !== product.images.hover && (
+            <div className="flex gap-2 mt-3">
+              <button
+                type="button"
+                onClick={() => setActiveImg("main")}
+                aria-label="Вид 1"
+                className={`relative w-16 h-16 overflow-hidden border-2 cursor-pointer transition-colors ${
+                  activeImg === "main"
+                    ? "border-[var(--olive)]"
+                    : "border-[var(--border-brand)] hover:border-[var(--olive-dark)]"
+                }`}
+              >
+                <img
+                  src={product.images.main}
+                  alt={product.alt.main}
+                  className={thumbImgClass}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveImg("hover")}
+                aria-label="Вид 2"
+                className={`relative w-16 h-16 overflow-hidden border-2 cursor-pointer transition-colors ${
+                  activeImg === "hover"
+                    ? "border-[var(--olive)]"
+                    : "border-[var(--border-brand)] hover:border-[var(--olive-dark)]"
+                }`}
+              >
+                <img
+                  src={product.images.hover}
+                  alt={product.alt.hover}
+                  className={thumbImgClass}
+                />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Info side */}

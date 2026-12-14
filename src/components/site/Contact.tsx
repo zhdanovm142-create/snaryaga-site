@@ -1,23 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { useSectionAction } from "./navigation";
 
 import { useSiteActions } from "@/components/site/SiteContext";
 
-const PRODUCT_OPTIONS = [
-  "Рюкзак 20 литров",
-  "Рюкзак 50 литров",
-  "Рюкзак 100 литров",
-  "Костюм «Малый Бугор»",
-  "Костюм «Средний Бугор»",
-  "Костюм «Большой Бугор»",
-  "Костюм двусторонний",
-  "Накидка маскировочная",
-  "Чехол на рюкзак ИК",
-  "Чулки ИК",
-  "Комплект «Полно»",
-  "Индивидуальный пошив",
-];
+import { PRODUCTS } from "@/data/products";
+
+const PRODUCT_OPTIONS = [...PRODUCTS.map(item => item.name), "Индивидуальный пошив"];
 
 const QUICK_CONTACTS = [
   { href: "https://t.me/snaryaga36", label: "Telegram", short: "@snaryaga36", color: "#2aabee" },
@@ -47,6 +37,9 @@ export default function Contact() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [product, setProduct] = useState(PRODUCT_OPTIONS[0]);
+  useSectionAction(useCallback((hash: string) => {
+    if (hash === "#tailoring") setProduct("Индивидуальный пошив");
+  }, []));
   const [message, setMessage] = useState("");
   const [touched, setTouched] = useState({ name: false, phone: false });
   const [submitting, setSubmitting] = useState(false);
@@ -77,7 +70,7 @@ export default function Contact() {
         }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && (data.success === true || data.success === "true")) {
         onSubmitted("Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.");
         setName("");
         setPhone("");
@@ -118,7 +111,7 @@ export default function Contact() {
           {/* Contact info */}
           <div className="reveal">
             {/* Quick-contact messenger strip */}
-            <div className="flex gap-3 mb-6">
+            <div className="flex flex-col min-[420px]:flex-row gap-3 mb-6">
               {QUICK_CONTACTS.map((qc) => (
                 <a
                   key={qc.label}
@@ -244,7 +237,7 @@ export default function Contact() {
           </div>
 
           {/* Form */}
-          <div className="reveal border border-[var(--border-brand)] bg-[var(--bg2)] p-6 sm:p-8 relative overflow-hidden">
+          <div id="tailoring" className="reveal border border-[var(--border-brand)] bg-[var(--bg2)] p-6 sm:p-8 relative overflow-hidden">
             {/* Декоративный уголок */}
             <div className="absolute top-0 right-0 w-32 h-32 pointer-events-none opacity-10" aria-hidden="true" style={{ background: "radial-gradient(circle at top right, var(--olive), transparent 70%)" }} />
             <div className="font-display text-[1.5rem] font-bold uppercase mb-2 flex items-center gap-3">

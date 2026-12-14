@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Снаряга36 · Проверка вёрстки</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.42 system-ui,sans-serif;background:#151615;color:#f0f0e9;color-scheme:dark}
+body{margin:0;display:grid;grid-template-columns:329px 1fr;min-height:100vh}
+aside{background:#1d1f1c;padding:20px 22px;max-height:100vh;overflow:auto;border-right:1px solid #ffffff1a}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+b.logo{display:grid;place-items:center;background:#687c43;width:40px;height:40px;font-size:17px}
+h1{font-size:17px;margin:0;line-height:1.2}
+small,label,summary,dt,p{font-size:13px;color:#bcc2b6}
+label{display:block;margin:12px 0 4px}
+small{display:block;margin-top:3px;font-size:12px}
+button,select,input{font:inherit;accent-color:#a4bd74}
+select,button{width:100%;min-height:39px;background:#2a2d28;border:1px solid #4e524a;border-radius:4px;padding:7px 9px;color:inherit;cursor:pointer}
+button:hover{background:#42473d}
+#jump{margin-top:10px;font-weight:650;background:#a8c07d;border-color:#a8c07d;color:#171c12}
+#jump:hover{filter:brightness(1.1)}
+#read{margin:16px 0 0;background:#131511;padding:12px;border-left:3px solid #a8c07d}
+#read strong{font:600 25px/1.2 ui-monospace,monospace}
+dl{margin:8px 0 14px}
+dl div,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+dl div{padding:5px 0;border-bottom:1px solid #ffffff10}
+dd,output{margin:0;font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+#pad{width:100%;margin:8px 0 12px;cursor:pointer}
+.line button{font-size:13px}
+summary{cursor:pointer;color:#dce6cf}
+details{margin:12px 0}
+p{margin:8px 0 0}
+#stage{display:grid;min-width:0;grid-template-rows:1fr 28px;place-items:center;height:100dvh;padding:18px 18px 6px;background-image:radial-gradient(#ffffff10 1px,transparent 1px);background-size:14px 14px}
+#room{width:100%;height:100%;position:relative;overflow:hidden}
+iframe{position:absolute;border:0;left:50%;top:50%;transform-origin:0 0;background:#101010;outline:1px solid #aaa4;box-shadow:0 14px 56px #0005}
+#scale{font:12px ui-monospace,monospace;color:#acb2a6}
+#note{color:#a8c07d;font-size:13px}
+:focus-visible{outline:2px solid #cadfac;outline-offset:2px}
+@media(max-width:740px){body{display:flex;flex-direction:column}aside{max-height:none}#stage{height:78vh;order:-1;padding:10px}}
+</style>
+<aside>
+<header><b class="logo">С36</b><div><h1>Проверка вёрстки</h1><small>Локальная копия сайта</small></div></header>
+<label for="size">Размер окна сайта</label>
+<select id="size">
+<option>1536 × 800</option><option>1920 × 1080</option><option>1600 × 900</option><option>1440 × 900</option><option>1366 × 768</option><option>1280 × 720</option><option>1024 × 768</option><option>844 × 390</option><option>768 × 1024</option><option>412 × 915</option><option>390 × 844</option><option>360 × 800</option><option>320 × 640</option>
+</select>
+<label for="block">Блок или переход</label>
+<select id="block">
+<option value="">Главный баннер</option>
+<option value="categories">Направления</option>
+<option value="products">Весь каталог</option>
+<option value="backpacks">↳ Рюкзаки</option>
+<option value="poncho">Накидки</option>
+<option value="suits">Костюмы</option>
+<option value="burger-chooser">Подбор костюма</option>
+<option value="tech">Технологии</option>
+<option value="compare">Сравнение</option>
+<option value="compare-products">Характеристики</option>
+<option value="ir-compare">Сравнение видео</option>
+<option value="guarantees">Гарантии</option>
+<option value="faq" selected>Частые вопросы</option>
+<option value="about">О компании</option>
+<option value="charity">Благотворительность</option>
+<option value="reviews">Отзывы</option>
+<option value="contact">Контакты</option>
+<option value="tailoring">↳ Индивидуальный пошив</option>
+</select>
+<button id="jump">Перейти к блоку</button>
+<div id="read"><strong id="gap">…</strong><small id="sub">Загрузка страницы</small></div>
+<dl>
+<div><dt>Якорь</dt><dd id="hash"></dd></div>
+<div><dt>Шапка</dt><dd id="head"></dd></div>
+<div><dt>Начало секции от верха сайта</dt><dd id="absolute"></dd></div>
+<div><dt>Высота секции</dt><dd id="height"></dd></div>
+<div><dt>Интервал между блоками</dt><dd id="between"></dd></div>
+</dl>
+<label class="line" for="pad">Внутренний отступ секции <output id="amount"></output></label>
+<input type="range" min="0" max="128" step="1" id="pad">
+<div class="line"><button id="reset">Сбросить всё</button><button id="copy">Скопировать</button></div>
+<p id="note" role="status"></p>
+<details open><summary>Как читать замеры</summary>
+<p>После перехода от шапки до содержимого должно оставаться примерно 12 px. При ручной прокрутке это число меняется. Кнопка перехода вернёт к началу блока.</p>
+<p>Интервал измеряется от конца содержимого предыдущей секции до начала текущего. В него входят отступы и разделитель. На баннере измерения привязки нет.</p>
+<p>Ползунок временно меняет отступы выбранной секции. Чтобы увидеть границу сверху, прокрутите страницу немного назад. Настройки исчезнут после сброса или перезагрузки.</p>
+</details>
+<small>Письма из локальной формы не отправляются. Внешние ссылки на сайте остаются активными.</small>
+</aside>
+<main id="stage"><div id="room"><iframe id="site" title="Рабочая копия сайта" src="about:blank"></iframe></div><div id="scale"></div></main>
+<script>
+const $=id=>document.getElementById(id), frame=$('site'), size=$('size'), pick=$('block'), pad=$('pad');
+const px=v=>Math.round(v)+' px';
+let current, sheet, prepared=false, scale=1, manual=false;
+function fit(){
+  const [w,h]=size.value.split(' × ').map(Number), room=$('room');
+  scale=Math.min(1,room.clientWidth/w,room.clientHeight/h);
+  frame.width=w; frame.height=h;
+  frame.style.transform='scale('+scale+') translate(-50%,-50%)';
+  $('scale').textContent=size.value+'  /  '+Math.round(scale*100)+'%  /  замеры в CSS-пикселях';
+}
+function box(e){return e.getBoundingClientRect()}
+function interior(s){return s.querySelector(':scope > .sn-section')||s}
+function parts(s){
+  const v=interior(s);
+  const flow=[...v.children].filter(c=>!['absolute','fixed'].includes(frame.contentWindow.getComputedStyle(c).position)&&box(c).height>1);
+  return flow.length?flow:[v];
+}
+function target(){return pick.value?sheet.getElementById(pick.value):sheet.querySelector('.sn-banner')}
+function redraw(){
+  if(!prepared || !target())return;
+  const t=target(), s=t.closest('main > section'), win=frame.contentWindow;
+  if(!s)return;
+  const rect=box(s), first=box(parts(s)[0]), head=box(sheet.getElementById('sn-nav')).bottom;
+  const prev=[...sheet.querySelectorAll('main > section')].filter(e=>box(e).top<rect.top&&box(e).height>1).at(-1);
+  const gap=(s===t?first:box(t)).top-head, ok=Math.abs(gap-12)<=2;
+  const d=parseFloat(win.getComputedStyle(interior(s)).paddingTop);
+  $('head').textContent=px(head);
+  $('gap').textContent=!pick.value?'Баннер':px(gap);
+  $('sub').textContent=!pick.value?'Проверьте постер и запуск ролика':ok?'Под шапкой · в пределах 12 ± 2 px':manual?'При прокрутке · нажмите «Перейти»':'Расстояние от шапки до цели';
+  $('read').style.borderColor=ok||!pick.value?'#a8c07d':'#dbac73';
+  $('hash').textContent=pick.value?'#'+pick.value:'/';
+  $('absolute').textContent=px(rect.top+win.scrollY);
+  $('height').textContent=px(rect.height);
+  $('between').textContent=prev?px(first.top-box(parts(prev).at(-1)).bottom):'—';
+  pad.disabled=!pick.value;
+  if(!pad.matches(':active')) pad.value=Math.round(d);
+  $('amount').textContent=pick.value?px(d):'—';
+}
+function align(){
+  if(!prepared || !target())return;
+  manual=false;
+  if(pick.value)target().scrollIntoView({behavior:'instant',block:'start'});
+  else frame.contentWindow.scrollTo({top:0,behavior:'instant'});
+  redraw();
+}
+function go(){
+  if(!prepared||!target())return;
+  $('note').textContent='';
+  const value=pick.value, win=frame.contentWindow;
+  if(current)current.style.removeProperty('outline');
+  current=target().closest('main > section');
+  if(value)current.style.outline='1px dashed #bad58895';
+  const link=sheet.querySelector('a[href="#'+value+'"]');
+  if(link) link.click();
+  else win.location.hash=value;
+  requestAnimationFrame(align);
+  setTimeout(align,180);
+}
+frame.addEventListener('load',async()=>{
+  sheet=frame.contentDocument;
+  if(!sheet?.querySelector('#sn-nav'))return;
+  const css=sheet.createElement('style');
+  css.textContent='html{scroll-behavior:auto!important}';
+  sheet.head.append(css);
+  await sheet.fonts.ready;
+  prepared=true;
+  const win=frame.contentWindow;
+  win.addEventListener('scroll',()=>{manual=true;requestAnimationFrame(redraw)},{passive:true});
+  win.addEventListener('hashchange',()=>{
+    const key=win.location.hash.slice(1);
+    if([...pick.options].some(o=>o.value===key)&&pick.value!==key){
+      current?.style.removeProperty('outline');pick.value=key;current=target().closest('main > section');
+      if(key)current.style.outline='1px dashed #bad58895';
+    }
+    redraw();
+  });
+  new ResizeObserver(redraw).observe(sheet.querySelector('main'));
+  go();
+});
+$('jump').onclick=go;
+pick.onchange=go;
+size.onchange=()=>{fit();requestAnimationFrame(align);setTimeout(align,250)};
+pad.oninput=()=>{if(!current||!pick.value)return;current.style.setProperty('--sn-pad',pad.value+'px');redraw()};
+$('reset').onclick=()=>{if(!prepared)return;sheet.querySelectorAll('main > section').forEach(e=>e.style.removeProperty('--sn-pad'));align();$('note').textContent='Отступы всех секций восстановлены.'};
+$('copy').onclick=async()=>{
+  const line=['Снаряга36',size.value,$('hash').textContent,'от шапки '+$('gap').textContent,'внутри '+$('amount').textContent,
+    'между блоками '+$('between').textContent,'высота '+$('height').textContent,'Y '+$('absolute').textContent].join(' · ');
+  try{await navigator.clipboard.writeText(line);$('note').textContent='Замеры скопированы.'}catch{$('note').textContent=line}
+};
+new ResizeObserver(fit).observe($('room'));fit();frame.src='/';
+</script>
+</html>

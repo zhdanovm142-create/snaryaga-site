@@ -6,15 +6,7 @@ import { useFavorites } from "@/hooks/use-favorites";
 import { useCart } from "@/hooks/use-cart";
 import MiniCartPreview from "./MiniCartPreview";
 
-const NAV_LINKS = [
-  { href: "#categories", label: "Направления" },
-  { href: "#products", label: "Продукция" },
-  { href: "#suits", label: "Костюмы" },
-  { href: "#poncho", label: "Накидки" },
-  { href: "#tech", label: "Технологии" },
-  { href: "#about", label: "О компании" },
-  { href: "#contact", label: "Контакты" },
-];
+import { MAIN_LINKS, PRODUCT_LINKS } from "./navigation";
 
 const VK_ICON = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -121,6 +113,38 @@ const CartSvg = () => (
 export default function Nav({ onOpenFavorites, onOpenCart }: Props) {
   useNavScrolled();
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const nav = useRef<HTMLElement>(null);
+  const mobileToggle = useRef<HTMLButtonElement>(null);
+  const productToggle = useRef<HTMLButtonElement>(null);
+  const close = () => { setExpanded(false); setOpen(false); };
+  useEffect(() => {
+    if (!open && !expanded) return;
+    const outside = (e: PointerEvent | FocusEvent) => {
+      if (!nav.current?.contains(e.target as Node)) close();
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (expanded) {
+        setExpanded(false);
+        productToggle.current?.focus();
+      } else {
+        setOpen(false);
+        mobileToggle.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 1280px)");
+    desktop.addEventListener("change", close);
+    window.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      desktop.removeEventListener("change", close);
+      window.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [open, expanded]);
   const { count: favCount, hydrated: favHydrated } = useFavorites();
   const { count: cartCount, hydrated: cartHydrated } = useCart();
 
@@ -130,6 +154,11 @@ export default function Nav({ onOpenFavorites, onOpenCart }: Props) {
   return (
     <nav
       id="sn-nav"
+      ref={nav}
+      aria-label="Основная навигация"
+      onClick={event => {
+        if ((event.target as Element).closest("a,button:not([aria-expanded])")) close();
+      }}
       className="fixed top-0 left-0 right-0 z-[1000] h-[72px] flex items-center justify-between px-4 sm:px-12 bg-[rgba(13,13,13,0.92)] backdrop-blur-2xl border-b border-[var(--border-brand)]"
     >
       <a href="#" className="flex items-center gap-3 no-underline text-[var(--text)]" aria-label="Снаряга36 — на главную">
@@ -146,22 +175,28 @@ export default function Nav({ onOpenFavorites, onOpenCart }: Props) {
         </div>
       </a>
 
-      {/* Desktop links */}
-      <ul className="hidden lg:flex gap-10 list-none m-0 p-0">
-        {NAV_LINKS.map((l) => (
-          <li key={l.href}>
-            <a
-              href={l.href}
-              className="relative text-[var(--text2)] no-underline text-[0.72rem] font-semibold tracking-[2px] uppercase transition-colors duration-300 hover:text-[var(--text)] after:absolute after:-bottom-1.5 after:left-0 after:w-0 after:h-px after:bg-[var(--olive)] after:transition-all after:duration-300 hover:after:w-full"
-            >
-              {l.label}
-            </a>
+      <ul className="sn-menu hidden xl:flex">
+        {MAIN_LINKS.map(link => link.id !== "products" ? (
+          <li key={link.id}><a href={"#" + link.id}>{link.label}</a></li>
+        ) : (
+          <li key={link.id} className="relative" onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setExpanded(false);
+          }}>
+            <button type="button" ref={productToggle} aria-expanded={expanded}
+              aria-controls="sn-product-links" onClick={() => setExpanded(v=>!v)}>
+              {link.label}<span className="sn-caret" aria-hidden="true" />
+            </button>
+            <ul id="sn-product-links" hidden={!expanded}>
+              {PRODUCT_LINKS.map(item => (
+                <li key={item.id}><a href={"#" + item.id}>{item.label}</a></li>
+              ))}
+            </ul>
           </li>
         ))}
       </ul>
 
       {/* Desktop actions */}
-      <div className="hidden lg:flex items-center gap-2">
+      <div className="sn-actions hidden xl:flex items-center gap-2">
         <IconButton
           onClick={onOpenFavorites}
           ariaLabel={`Избранное${favBadge > 0 ? `, ${favBadge} товаров` : ""}`}
@@ -173,7 +208,7 @@ export default function Nav({ onOpenFavorites, onOpenCart }: Props) {
         </IconButton>
         <MiniCartPreview onOpenCart={onOpenCart} />
         <a
-          href="https://vk.ru/club240233552"
+          href="https://vk.ru/club240233552" aria-label="ВКонтакте"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 py-[0.45rem] px-[0.9rem] bg-[rgba(0,119,255,0.08)] border border-[rgba(0,119,255,0.2)] rounded-[3px] text-[#5ba3ff] no-underline text-[0.68rem] font-semibold tracking-[1px] uppercase transition-all duration-300 hover:bg-[rgba(0,119,255,0.15)] hover:border-[rgba(0,119,255,0.4)]"
@@ -191,7 +226,7 @@ export default function Nav({ onOpenFavorites, onOpenCart }: Props) {
       </div>
 
       {/* Mobile actions */}
-      <div className="flex lg:hidden items-center gap-2">
+      <div className="flex xl:hidden items-center gap-2">
         <IconButton
           onClick={onOpenFavorites}
           ariaLabel={`Избранное${favBadge > 0 ? `, ${favBadge} товаров` : ""}`}
@@ -211,10 +246,10 @@ export default function Nav({ onOpenFavorites, onOpenCart }: Props) {
         </IconButton>
         <button
           type="button"
-          aria-label="Меню"
+          aria-label="Меню" ref={mobileToggle} aria-controls={open ? "sn-mobile" : undefined}
           aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="lg:hidden flex flex-col gap-[5px] p-1 bg-transparent border-none cursor-pointer"
+          onClick={() => { setExpanded(false); setOpen((v) => !v); }}
+          className="xl:hidden flex flex-col gap-[5px] p-1 bg-transparent border-none cursor-pointer"
         >
           <span
             className={`block w-[22px] h-[2px] bg-[var(--text)] transition-all duration-300 ${
@@ -236,20 +271,16 @@ export default function Nav({ onOpenFavorites, onOpenCart }: Props) {
 
       {/* Mobile menu */}
       {open && (
-        <div className="lg:hidden absolute top-[72px] left-0 right-0 bg-[rgba(13,13,13,0.98)] border-b border-[var(--border-brand)] px-6 py-5 flex flex-col gap-5">
-          {NAV_LINKS.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              onClick={() => setOpen(false)}
-              className="text-[var(--text2)] no-underline text-sm font-semibold tracking-[2px] uppercase transition-colors hover:text-[var(--olive-light)]"
-            >
-              {l.label}
-            </a>
-          ))}
+        <div id="sn-mobile" className="xl:hidden absolute left-0 right-0 bg-[rgba(13,13,13,0.98)] border-b border-[var(--border-brand)] px-6 py-3">
+          {MAIN_LINKS.map(item => item.id === "products" ? (
+            <details key={item.id}>
+              <summary>{item.label}<span className="sn-caret" aria-hidden="true" /></summary>
+              {PRODUCT_LINKS.map(entry => <a key={entry.id} href={"#" + entry.id}>{entry.label}</a>)}
+            </details>
+          ) : <a key={item.id} href={"#" + item.id}>{item.label}</a>)}
           <div className="flex gap-3 pt-2 border-t border-[var(--border-brand)]">
             <a
-              href="https://vk.ru/club240233552"
+              href="https://vk.ru/club240233552" aria-label="ВКонтакте"
               target="_blank"
               rel="noopener noreferrer"
               className="flex-1 text-center py-2 px-3 bg-[rgba(0,119,255,0.08)] border border-[rgba(0,119,255,0.2)] rounded-[3px] text-[#5ba3ff] no-underline text-[0.68rem] font-semibold tracking-[1px] uppercase"

@@ -118,15 +118,18 @@ function FaqItem({
         </span>
       </button>
       <div
-        className="overflow-hidden transition-all duration-400 ease-out"
+        className="grid overflow-hidden transition-[grid-template-rows,opacity] duration-400 ease-out"
+        aria-hidden={!open}
         style={{
-          maxHeight: open ? "400px" : "0px",
+          gridTemplateRows: open ? "1fr" : "0fr",
           opacity: open ? 1 : 0,
           transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
         }}
       >
-        <div className="px-5 pb-5 pl-[4.25rem] text-[0.88rem] text-[var(--text2)] leading-[1.7] border-l-2 border-[var(--olive-dark)] ml-5">
-          {item.a}
+        <div className="min-h-0 overflow-hidden">
+          <div className="px-5 pb-5 pl-[4.25rem] text-[0.88rem] text-[var(--text2)] leading-[1.7] border-l-2 border-[var(--olive-dark)] ml-5">
+            {item.a}
+          </div>
         </div>
       </div>
     </div>
@@ -152,7 +155,7 @@ export default function Faq() {
   }, [query, topic]);
 
   // При смене фильтра сбрасываем раскрытый вопрос на первый из результатов.
-  const effectiveOpen = openIndex !== null && openIndex < filtered.length ? openIndex : 0;
+  const effectiveOpen = openIndex === null || openIndex < filtered.length ? openIndex : 0;
 
   return (
     <section id="faq" className="sn-section">

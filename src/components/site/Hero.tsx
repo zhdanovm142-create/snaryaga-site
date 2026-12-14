@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
  * Parallax: видео и оверлеи слегка смещаются при скролле (transform translateY),
  * создавая ощущение глубины.
  */
-export default function Hero() {
+export default function Hero({ count }: {count:number}) {
   const [scrollY, setScrollY] = useState(0);
   // Видео проявляется только после реального старта воспроизведения (событие
   // «playing»): нет файла, медленная сеть или браузер заблокировал автоплей —
@@ -20,11 +20,11 @@ export default function Hero() {
   // с критическим путём загрузки (шрифты, CSS, JS-гидрация).
   const [videoMounted, setVideoMounted] = useState(false);
 
-  // Отложенный монтиинг: requestIdleCallback (fallback setTimeout) — как только
+  // Отложенный монтаж: requestIdleCallback (fallback setTimeout) — как только
   // браузер свободен от первичной отрисовки/гидрации, начинаем грузить видео.
   useEffect(() => {
     const start = () => setVideoMounted(true);
-    if ("requestIdleCallback" in window) {
+    if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(start, { timeout: 2500 });
       return () => window.cancelIdleCallback(id);
     }
@@ -32,22 +32,19 @@ export default function Hero() {
     return () => window.clearTimeout(t);
   }, []);
 
-  // Синхронизация после гидратации: автоплей в статическом HTML может
-  // стартовать ДО того, как React повесит обработчик onPlaying (видео в кэше,
-  // медленный JS) — нативное «playing» тогда потеряно, и videoOn навсегда
-  // остался бы false (видео играет за opacity-0, посетитель видит постер).
-  // Если видео уже играет на момент монтирования — проявляем его сразу.
   useEffect(() => {
     const v = videoRef.current;
-    // setState в effect — разовая реакция на уже играющее видео при монтировании
-    // (см. комментарий выше); правило о каскадных рендерах не применимо.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (v && !v.paused && v.readyState >= 2) setVideoOn(true);
-  }, []);
+    if (!v) return;
+    // Cached video can already be playing when the listener is attached.
+    const id = requestAnimationFrame(() => {
+      if (!v.paused && v.readyState >= 2 && !v.error) setVideoOn(true);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [videoMounted]);
 
   // Parallax на скролле
   useEffect(() => {
-    const onScroll = () => setScrollY(window.scrollY);
+    const onScroll = () => setScrollY(Math.min(window.scrollY, window.innerHeight + 400));
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -55,7 +52,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative min-h-screen flex items-end px-6 sm:px-12 pb-24 overflow-hidden"
+      className="sn-banner relative min-h-screen flex items-end px-6 sm:px-12 pb-24 overflow-hidden"
       aria-label="Hero"
       style={{
         // Базовый слой: под видео и под постером. Если видео не загрузилось —
@@ -63,52 +60,21 @@ export default function Hero() {
         background: "linear-gradient(135deg, #1a2010 0%, #0d0d0d 60%)",
       }}
     >
-      {/* Video background (parallax: slow).
-
-          Архитектура фолбэка: постер и видео лежат в общем контейнере с
-          IR-фильтром и parallax-transform. Постер — нижний слой, виден всегда;
-          видео — верхний слой с opacity:0 и проявляется только по событию
-          «playing». Если /hero.mp4 отдает 404, видео так и останется
-          прозрачным — посетитель видит постер, а не чёрный квадрат. */}
-      <div
-        className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto z-0"
-        style={{
-          filter:
-            // brightness(0.412): прирост видео +22.6% по замеру. Итерировано по
-            // фактическому замеру средней luma видео-зоны (headless, 3 кадра):
-            // b=0.48 → +111% (contrast(2) удваивает дельту), b=0.42 → +32%,
-            // b=0.412 → +22.6% — целевой коридор владельца «заметнее на 17–23%».
-            // База замера: luma 15.77 (b=0.4) → 19.33 (b=0.412), зона без текста.
-            "invert(1) brightness(0.412) contrast(2) hue-rotate(120deg) saturate(3)",
-          // БЕЗ mix-blend-mode: multiply — фон под видео почти чёрный (#0d0d0d),
-          // multiply умножает каждый пиксель на ~5% яркости и видео превращается
-          // в чёрный экран. IR-фильтр выше уже даёт нужную ночную эстетику.
-          transform: `translate(-50%, calc(-50% + ${scrollY * 0.3}px))`,
-        }}
-      >
-        {/* Постер — нижний слой, работает и без видео */}
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url(/hero-poster.svg)" }}
-          aria-hidden="true"
-        />
-        {/* Видео монтируется после простоя браузера (фасад) и проявляется
-            по событию «playing» — если файл недоступен, остаётся постер. */}
+      {/* Separate layers keep a photo visible until the first playable frame.
+          The original colour filter applies exclusively to the video. */}
+      <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true"
+        style={{ transform: 'translateY(' + scrollY * 0.3 + 'px)' }}>
+        <div className="sn-poster absolute inset-0">
+          <img src="/products-opt/suit-big-2.webp" alt="" width="1280" height="1920" fetchPriority="high" />
+        </div>
         {videoMounted && (
-          <video
-            ref={videoRef}
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-              videoOn ? "opacity-100" : "opacity-0"
-            }`}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
+          <video ref={videoRef} src="/hero.mp4" className="sn-banner-video absolute inset-0 w-full h-full object-cover"
+            data-playing={videoOn} autoPlay muted loop playsInline preload="metadata"
             onPlaying={() => setVideoOn(true)}
-          >
-            <source src="/hero.mp4" type="video/mp4" />
-          </video>
+            onPause={() => setVideoOn(false)}
+            onEmptied={() => setVideoOn(false)}
+            onError={() => setVideoOn(false)}
+          />
         )}
       </div>
 
@@ -202,18 +168,16 @@ export default function Hero() {
         </div>
 
         {/* Compact stat strip */}
-        <div className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-3 max-w-[640px]">
+        <div className="sn-stats mt-12">
           {[
             { v: "−97%", l: "ИК-сигнатура" },
             { v: "3–14", l: "мкм диапазон" },
             { v: "50+", l: "циклов стирки" },
-            { v: "12", l: "моделей в каталоге" },
-          ].map((s, i) => (
+            { v: String(count), l: "моделей в каталоге" },
+          ].map((s) => (
             <div
               key={s.l}
-              className={`flex items-baseline gap-2 ${
-                i > 0 ? "before:content-[''] before:w-px before:h-6 before:bg-[var(--border-brand)] before:-ml-4" : ""
-              }`}
+              className="flex items-baseline gap-2"
             >
               <span className="font-display text-[1.4rem] font-bold text-[var(--olive-light)] leading-none">
                 {s.v}
@@ -227,7 +191,7 @@ export default function Hero() {
       </div>
 
       {/* Scroll indicator */}
-      <div className="absolute bottom-8 right-12 flex flex-col items-center gap-2 text-[0.6rem] tracking-[2px] uppercase text-[var(--text3)] z-[3] hidden md:flex">
+      <div className="absolute bottom-8 right-28 flex flex-col items-center gap-2 text-[0.6rem] tracking-[2px] uppercase text-[var(--text3)] z-[3] hidden md:flex">
         <div className="relative w-px h-[50px] bg-[var(--border-brand)] overflow-hidden">
           <div
             className="absolute top-[-100%] left-0 w-full h-full bg-[var(--olive)]"
