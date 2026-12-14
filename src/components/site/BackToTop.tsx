@@ -23,8 +23,8 @@ export default function BackToTop() {
     <button
       type="button"
       onClick={scrollTop}
-      aria-label="Наверх"
-      className={`fixed left-6 bottom-6 z-[1500] w-11 h-11 bg-[var(--bg2)] border border-[var(--olive)] text-[var(--olive-light)] flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-[var(--olive)] hover:text-white ${
+      aria-label="Наверх" aria-hidden={!visible} tabIndex={visible ? 0 : -1}
+      className={`sn-to-top fixed left-6 bottom-6 z-[1500] w-11 h-11 bg-[var(--bg2)] border border-[var(--olive)] text-[var(--olive-light)] flex items-center justify-center cursor-pointer transition-all duration-300 hover:bg-[var(--olive)] hover:text-white ${
         visible
           ? "opacity-100 translate-y-0 pointer-events-auto"
           : "opacity-0 -translate-y-4 pointer-events-none"

@@ -1,26 +1,7 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono, Oswald } from "next/font/google";
+import "./site-fonts.css";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-});
-
-const oswald = Oswald({
-  variable: "--font-oswald",
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
 
 // Кириллический домен снаряга36.рф в punycode — безопасен для robots.txt,
 // sitemap.xml, canonical и og:url (всё должно быть в ASCII).
@@ -109,8 +90,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru" suppressHydrationWarning>
+      <head>
+        <link rel="preload" href="/fonts/87ccb897ba116d44-s.p.20997ec4.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/9c72aa0f40e4eef8-s.p.18a48cbc.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} ${oswald.variable} antialiased bg-bg text-text`}
+        className="antialiased bg-bg text-text"
       >
         {/* StructuredData (Organization/WebSite/Product/FAQPage) перенесён в
             src/app/page.tsx: schema.org-типы должны описывать КОНТЕНТ

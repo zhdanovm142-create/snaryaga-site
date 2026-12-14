@@ -27,6 +27,7 @@ const outputDir = join(process.cwd(), "public", "products-opt");
 
 // Всё, что нельзя ни конвертировать, ни удалять.
 const SKIP = new Set([
+  "leggings-1.jpg", // прямой URL из каталога
   "ir-after.png", // og:image — соцсети требуют растровый JPG/PNG
 ]);
 

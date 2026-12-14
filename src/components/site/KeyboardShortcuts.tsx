@@ -60,7 +60,7 @@ export default function KeyboardShortcuts() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Горячие клавиши (нажмите ?)"
-        className="fixed bottom-6 left-6 z-[1000] w-10 h-10 flex items-center justify-center bg-[var(--bg2)] border border-[var(--border-brand)] text-[var(--text3)] cursor-pointer transition-all duration-300 hover:border-[var(--olive)] hover:text-[var(--olive-light)] font-mono-brand text-[0.9rem] font-bold group"
+        className="sn-shortcuts fixed bottom-6 left-6 z-[1000] w-10 h-10 flex items-center justify-center bg-[var(--bg2)] border border-[var(--border-brand)] text-[var(--text3)] cursor-pointer transition-all duration-300 hover:border-[var(--olive)] hover:text-[var(--olive-light)] font-mono-brand text-[0.9rem] font-bold group"
         title="Горячие клавиши (?)"
       >
         ?

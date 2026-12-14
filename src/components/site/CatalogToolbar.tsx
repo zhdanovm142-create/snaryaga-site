@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useSectionAction } from "./navigation";
+import { useCallback, useMemo, useState } from "react";
 import {
   PRODUCTS,
   CATEGORY_LABELS,
@@ -44,7 +45,9 @@ function buildFilterLabels(): { id: FilterCategory; label: string }[] {
   return list;
 }
 
+const PACKS = new Set(["Assault Pack", "Patrol Pack", "Heavy Pack"]);
 const FILTER_LABELS = buildFilterLabels();
+FILTER_LABELS.splice(1, 0, { id: "backpacks", label: "Рюкзаки" });
 
 const SORT_LABELS: { id: SortKey; label: string }[] = [
   { id: "default", label: "По умолчанию" },
@@ -67,12 +70,17 @@ export default function CatalogToolbar() {
   const [sort, setSort] = useState<SortKey>("default");
   const [view, setView] = useState<ViewMode>("grid");
 
+  useSectionAction(useCallback((hash: string) => {
+    if (hash !== "#products" && hash !== "#backpacks") return;
+    setFilter(hash === "#backpacks" ? "backpacks" : "all");
+    setQuery("");
+  }, []));
   const filtered = useMemo(() => {
     let list = [...PRODUCTS];
 
     // Filter by category
     if (filter !== "all") {
-      list = list.filter((p) => p.category === filter);
+      list = list.filter((p) => filter === "backpacks" ? PACKS.has(p.category) : p.category === filter);
     }
 
     // Filter by search query (по name, description, longDescription)
@@ -112,6 +120,7 @@ export default function CatalogToolbar() {
       className="bg-[var(--bg2)] border-t border-[var(--border-brand)] border-b border-[var(--border-brand)]"
     >
       <div className="sn-section">
+        <span id="backpacks" className="block h-0" aria-hidden="true" />
         <header className="reveal mb-10">
           <div className="font-mono-brand text-[0.68rem] text-[var(--olive)] tracking-[3px] uppercase mb-4 flex items-center gap-4 before:content-[''] before:w-[30px] before:h-px before:bg-[var(--olive)]">
             Продукция
@@ -347,7 +356,7 @@ import HoverZoom from "./HoverZoom";
  * прозрачные, для них сохраняем оливковый фон-сетку + multiply-обработку.
  */
 function isLocalImage(src: string): boolean {
-  return src.startsWith("/products/") || src.startsWith("/hero");
+  return src.startsWith("/products-opt/") || src.startsWith("/products/") || src.startsWith("/hero");
 }
 
 function ProductCard({
