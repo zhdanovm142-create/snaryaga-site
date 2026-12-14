@@ -419,12 +419,13 @@ function ProductCard({
   // Фильтры (grayscale/multiply) убраны — пользователь видит оригинальное фото.
   const containerStyle: React.CSSProperties = { backgroundColor: "var(--bg3)" };
 
-  const mainImgClass = localImg
-    ? "absolute inset-0 w-full h-full object-contain transition-all duration-700 z-[2] opacity-100 group-hover:opacity-0 group-hover:scale-105"
-    : "absolute inset-0 w-full h-full object-contain transition-all duration-700 z-[2] opacity-100 group-hover:opacity-0 group-hover:scale-110";
-  const hoverImgClass = localImg
-    ? "absolute inset-0 w-full h-full object-contain transition-all duration-700 z-[1] opacity-0 group-hover:opacity-100 group-hover:scale-105"
-    : "absolute inset-0 w-full h-full object-contain transition-all duration-700 z-[1] opacity-0 group-hover:opacity-100 group-hover:scale-105";
+  const secondImage = p.images.hover !== p.images.main ? p.images.hover : undefined;
+  const photo = "absolute inset-0 w-full h-full object-contain transition-all duration-700";
+  const mainImgClass = [
+    photo, "z-[2] opacity-100", secondImage && "group-hover:opacity-0",
+    localImg ? "group-hover:scale-105" : "group-hover:scale-110",
+  ].filter(Boolean).join(" ");
+  const hoverImgClass = photo + " z-[1] opacity-0 group-hover:opacity-100 group-hover:scale-105";
 
   // List view: горизонтальная карточка — фото слева (фикс. ширина), контент справа.
   if (isList) {
@@ -448,14 +449,14 @@ function ProductCard({
           <StarIcon filled={fav} />
         </button>
 
-        <HoverZoom src={p.images.main} alt={p.alt.main} hoverSrc={p.images.hover}>
+        <HoverZoom src={p.images.main} alt={p.alt.main} hoverSrc={secondImage}>
           <div
             className="relative w-full sm:w-[200px] sm:flex-shrink-0 aspect-[2/3] overflow-hidden flex items-center justify-center cursor-pointer"
             onClick={() => onQuickView(p)}
             style={containerStyle}
           >
             <BlurImage src={p.images.main} alt={p.alt.main} className={mainImgClass} />
-            <BlurImage src={p.images.hover} alt={p.alt.hover} className={hoverImgClass} />
+            {secondImage && <BlurImage src={secondImage} alt={p.alt.hover} className={hoverImgClass} />}
             {localImg && (
               <div className="absolute inset-0 z-[2] pointer-events-none bg-gradient-to-t from-[rgba(0,0,0,0.55)] via-transparent to-transparent opacity-60" aria-hidden="true" />
             )}
@@ -558,7 +559,7 @@ function ProductCard({
         <StarIcon filled={fav} />
       </button>
 
-      <HoverZoom src={p.images.main} alt={p.alt.main} hoverSrc={p.images.hover}>
+      <HoverZoom src={p.images.main} alt={p.alt.main} hoverSrc={secondImage}>
         <div
           className="relative w-full aspect-[2/3] mb-6 overflow-hidden flex items-center justify-center cursor-pointer"
           onClick={() => onQuickView(p)}
@@ -570,12 +571,14 @@ function ProductCard({
             className={mainImgClass}
             style={{ transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)" }}
           />
-          <BlurImage
-            src={p.images.hover}
-            alt={p.alt.hover}
-            className={hoverImgClass}
-            style={{ transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)" }}
-          />
+          {secondImage && (
+            <BlurImage
+              src={secondImage}
+              alt={p.alt.hover}
+              className={hoverImgClass}
+              style={{ transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)" }}
+            />
+          )}
           {/* Виньетка для локальных фото — улучшает читаемость подписи снизу */}
           {localImg && (
             <div

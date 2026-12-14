@@ -221,41 +221,42 @@ function ProductDetailContent({
               />
             )}
           </div>
-          {/* Thumbnails */}
-          <div className="flex gap-2 mt-3">
-            <button
-              type="button"
-              onClick={() => setActiveImg("main")}
-              aria-label="Вид 1"
-              className={`relative w-16 h-16 overflow-hidden border-2 cursor-pointer transition-colors ${
-                activeImg === "main"
-                  ? "border-[var(--olive)]"
-                  : "border-[var(--border-brand)] hover:border-[var(--olive-dark)]"
-              }`}
-            >
-              <img
-                src={product.images.main}
-                alt={product.alt.main}
-                className={thumbImgClass}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveImg("hover")}
-              aria-label="Вид 2"
-              className={`relative w-16 h-16 overflow-hidden border-2 cursor-pointer transition-colors ${
-                activeImg === "hover"
-                  ? "border-[var(--olive)]"
-                  : "border-[var(--border-brand)] hover:border-[var(--olive-dark)]"
-              }`}
-            >
-              <img
-                src={product.images.hover}
-                alt={product.alt.hover}
-                className={thumbImgClass}
-              />
-            </button>
-          </div>
+          {product.images.main !== product.images.hover && (
+            <div className="flex gap-2 mt-3">
+              <button
+                type="button"
+                onClick={() => setActiveImg("main")}
+                aria-label="Вид 1"
+                className={`relative w-16 h-16 overflow-hidden border-2 cursor-pointer transition-colors ${
+                  activeImg === "main"
+                    ? "border-[var(--olive)]"
+                    : "border-[var(--border-brand)] hover:border-[var(--olive-dark)]"
+                }`}
+              >
+                <img
+                  src={product.images.main}
+                  alt={product.alt.main}
+                  className={thumbImgClass}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveImg("hover")}
+                aria-label="Вид 2"
+                className={`relative w-16 h-16 overflow-hidden border-2 cursor-pointer transition-colors ${
+                  activeImg === "hover"
+                    ? "border-[var(--olive)]"
+                    : "border-[var(--border-brand)] hover:border-[var(--olive-dark)]"
+                }`}
+              >
+                <img
+                  src={product.images.hover}
+                  alt={product.alt.hover}
+                  className={thumbImgClass}
+                />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Info side */}

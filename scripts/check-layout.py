@@ -139,6 +139,16 @@ def desktop(b):
     assert p.locator("#sn-product-links").is_hidden()
     assert p.locator(".sn-menu button").evaluate("e=>e===document.activeElement")
     total = p.locator("#products article").count()
+    assert p.locator("#products article").evaluate_all("""cards=>cards.every(card=>{
+        const urls=[...card.querySelectorAll('img')].map(img=>img.src);
+        return urls.length>0 && new Set(urls).size===urls.length;
+    })""")
+    p.locator('#products [aria-label*="Подробнее о Рюкзак «Фантом-50»"]').first.evaluate("b=>b.click()")
+    dlg = p.locator(".sn-product-dialog[open]")
+    dlg.wait_for()
+    assert dlg.locator('[aria-label="Вид 2"]').count() == 0
+    p.keyboard.press("Escape")
+    dlg.wait_for(state="hidden")
     gaps = {}
     for key in ["categories", "backpacks", "products", "poncho", "suits", "burger-chooser",
                 "tech", "compare-products", "faq", "about", "contact", "tailoring"]:
